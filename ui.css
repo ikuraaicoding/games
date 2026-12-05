@@ -6,7 +6,7 @@
   --surface:rgba(255,255,255,.045); --surface2:rgba(255,255,255,.08);
   --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
   --text:#f4f4f6; --sub:#9a9aa6; --dim:#5f5f6a;
-  --c-core:#ff453a; --c-draw:#ffd60a; --c-blind:#8e7bff; --c-thumbs:#30e0a1; --c-arena:#ff9f0a; --c-race:#4fa3ff; --c-mix:#ff6fb5; --c-flip:#64d2ff; --c-twist:#e36bff; --c-trace:#8ce65a;
+  --c-core:#ff453a; --c-draw:#ffd60a; --c-blind:#8e7bff; --c-thumbs:#30e0a1; --c-arena:#ff9f0a; --c-race:#4fa3ff; --c-slot:#ffc53d; --c-mix:#ff6fb5; --c-flip:#64d2ff; --c-twist:#e36bff; --c-trace:#8ce65a;
   --acc:#f4f4f6; --acc2:#ffffff; --acc-ink:#09090b;
   --red:#ff453a; --green:#30d158;
   --amber:var(--acc); --amber2:var(--acc2);
@@ -23,6 +23,7 @@ body[data-game="twist"], .g-twist{ --acc:var(--c-twist); --acc2:#f0b0ff; --acc-i
 body[data-game="trace"], .g-trace{ --acc:var(--c-trace); --acc2:#c6f5a8; --acc-ink:#071503; }
 body[data-game="arena"], .g-arena{ --acc:var(--c-arena); --acc2:#ffc266; --acc-ink:#1a0d00; }
 body[data-game="race"], .g-race{ --acc:var(--c-race); --acc2:#9ad0ff; --acc-ink:#020c1a; }
+body[data-game="slot"], .g-slot{ --acc:var(--c-slot); --acc2:#ffe08a; --acc-ink:#1a1200; }
 body[data-game="mix"], .g-mix{ --acc:var(--c-mix); --acc2:#ffa8d4; --acc-ink:#1a0410; }
 
 *{ box-sizing:border-box; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
@@ -57,7 +58,7 @@ svg.ic{ width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.
 .gsel button .tile svg.ic{ width:20px; height:20px; }
 .gsel button b{ display:block; font-size:.92rem; font-weight:800; letter-spacing:.02em; }
 .gsel button small{ display:block; font-size:.66rem; color:var(--sub); margin-top:2px; }
-.gsel button:last-child:nth-of-type(odd){ grid-column:span 2; }
+.gsel button.wide{ grid-column:span 2; }
 .gsel-h{ grid-column:1 / -1; text-align:left; font-size:.62rem; font-weight:700; letter-spacing:.2em; color:var(--sub); margin:6px 2px -2px; }
 .gsel-h small{ font-size:.62rem; letter-spacing:.04em; color:var(--dim); margin-left:8px; font-weight:600; }
 .gsel button.on{ border-color:var(--acc); background:color-mix(in srgb, var(--acc) 10%, transparent); }
