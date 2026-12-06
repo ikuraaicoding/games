@@ -658,6 +658,130 @@ body:not(.solo) .solo-only{ display:none; }
 .rx-b{ display:grid; gap:6px; padding:0 10px 10px; }
 .rx-b > .rg-stats, .rx-b > .rg-sk{ padding:0 4px; }
 .rx-wait{ font-size:.72rem; color:var(--dim); padding:4px; }
+/* JACKPOT */
+#s-slot{ padding-bottom:calc(max(24px,env(safe-area-inset-bottom)) + 60px); }
+#sl-top{ font-size:.72rem; font-weight:700; letter-spacing:.26em; color:var(--acc); min-height:20px; margin:4px 0 10px; text-transform:uppercase; }
+.sl-hud{ display:grid; grid-template-columns:.8fr 1fr 1fr; gap:8px; }
+.sl-hud > div{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:7px 12px; text-align:left; }
+.sl-hud small{ display:block; font-size:.58rem; letter-spacing:.18em; color:var(--sub); font-weight:700; }
+.sl-hud b{ font-size:1.35rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.sl-hud b.hot{ color:var(--red); }
+#sl-tbar, #sl-bbar{ height:4px; background:var(--surface2); border-radius:99px; margin:8px 0; overflow:hidden; }
+#sl-tbar i, #sl-bbar i{ display:block; height:100%; width:100%; background:var(--acc); transform-origin:left; transform:scaleX(0); transition:transform .2s linear; }
+#sl-bbar i{ transition:none; }
+#sl-tbar.hot i{ background:var(--red); }
+#sl-opp{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:9px 12px; text-align:left; }
+#sl-opp:empty{ display:none; }
+.sl-oh{ display:flex; align-items:baseline; gap:8px; }
+.sl-oh small{ font-size:.62rem; font-weight:700; letter-spacing:.12em; color:var(--sub); }
+.sl-oh b{ flex:1; min-width:0; font-size:.92rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sl-oh em{ font-style:normal; font-size:.72rem; font-weight:800; color:var(--acc); }
+.sl-mini{ display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; font-size:.78rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.sl-on{ font-size:.7rem; color:var(--sub); margin-top:5px; line-height:1.5; }
+.sl-chs{ display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+.sl-ch{ font-size:.62rem; font-weight:800; padding:3px 8px; border-radius:99px; border:1px solid rgba(255,197,61,.45); color:#ffd77a; background:rgba(255,197,61,.1); white-space:nowrap; }
+#sl-pick{ display:none; flex-direction:column; gap:8px; margin-top:10px; }
+#sl-pick.on{ display:flex; }
+.sl-pk-h{ font-size:.86rem; font-weight:800; color:#ffd77a; margin:4px 0 2px; }
+.sl-card{ display:flex; flex-direction:column; gap:4px; text-align:left; background:linear-gradient(135deg, rgba(255,197,61,.14), rgba(255,197,61,.03)); border:1px solid rgba(255,197,61,.45); border-radius:16px; padding:14px 16px; color:var(--text); transition:transform .08s; }
+.sl-card:active{ transform:scale(.98); }
+.sl-card b{ font-size:1.02rem; font-weight:900; color:#ffd77a; }
+.sl-card span{ font-size:.76rem; color:var(--sub); line-height:1.55; }
+#sl-mach{ margin-top:10px; }
+#sl-cv, #sl-bcv{ display:block; width:100%; }
+#sl-msg{ min-height:24px; font-size:.88rem; font-weight:800; margin:8px 0 2px; }
+#sl-msg.pop{ animation:slpop .35s cubic-bezier(.2,1.4,.4,1); }
+@keyframes slpop{ 0%{ transform:scale(.8); opacity:0; } 100%{ transform:none; opacity:1; } }
+#sl-tg{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:6px; }
+#sl-tg button{ --ec:#fff; display:flex; flex-direction:column; align-items:center; gap:1px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:7px 0 6px; color:var(--ec); transition:background .12s, border-color .12s; }
+#sl-tg button b{ font-size:1.2rem; font-weight:900; line-height:1.2; }
+#sl-tg button small{ font-size:.52rem; color:var(--sub); font-weight:700; }
+#sl-tg button.on{ border-color:var(--ec); background:color-mix(in srgb, var(--ec) 20%, transparent); box-shadow:inset 0 0 0 1px var(--ec); }
+#sl-tg.dim button, #sl-tg button[disabled]{ opacity:.35; }
+#sl-hint{ font-size:.68rem; color:var(--sub); min-height:1.2em; margin-top:6px; text-align:left; line-height:1.5; }
+.sl-ctl{ display:grid; grid-template-columns:1fr 80px; gap:8px; margin-top:10px; }
+#sl-go, #sl-stop{ min-height:74px; border-radius:20px; border:0; background:linear-gradient(180deg,#ffd76a,#f0a20b); color:#1a1200; font-size:1.45rem; font-weight:900; letter-spacing:.08em; box-shadow:0 6px 0 #a86a00, 0 10px 24px rgba(240,162,11,.3); touch-action:none; transition:transform .05s, box-shadow .05s; }
+#sl-go:active{ transform:translateY(4px); box-shadow:0 2px 0 #a86a00; }
+#sl-go.stop, #sl-stop{ background:linear-gradient(180deg,#ff6b5e,#e0281b); color:#fff; box-shadow:0 6px 0 #8f150c, 0 10px 24px rgba(255,69,58,.3); }
+#sl-go.stop:active, #sl-stop:active{ transform:translateY(4px); box-shadow:0 2px 0 #8f150c; }
+#sl-go[disabled], #sl-stop[disabled]{ opacity:.35; }
+#sl-stop.done{ opacity:1; background:linear-gradient(180deg,#5d5d66,#3a3a42); box-shadow:0 2px 0 #222; transform:translateY(4px); }
+#sl-auto{ border-radius:20px; border:1px solid var(--line2); background:var(--surface); font-size:.8rem; font-weight:800; color:var(--sub); letter-spacing:.06em; }
+#sl-auto.on{ border-color:var(--acc); color:var(--acc); background:color-mix(in srgb, var(--acc) 16%, transparent); }
+#sl-auto[disabled]{ opacity:.3; }
+#sl-ok{ max-width:none; font-size:.8rem; padding:12px 14px; }
+#sl-wait{ margin-top:12px; padding:14px; border-radius:14px; border:1px dashed var(--acc); color:var(--acc); font-size:.84rem; font-weight:800; }
+.sl-stats{ display:flex; flex-direction:column; gap:5px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-top:6px; text-align:left; }
+.sl-st{ --ec:#fff; display:grid; grid-template-columns:20px 1fr 64px; align-items:center; gap:8px; font-size:.8rem; border-radius:6px; }
+.sl-st b{ color:var(--ec); font-weight:900; }
+.sl-bar{ height:8px; border-radius:99px; background:var(--surface2); overflow:hidden; }
+.sl-bar i{ display:block; height:100%; background:var(--ec); border-radius:99px; transition:width .45s cubic-bezier(.2,1.2,.4,1); }
+.sl-st em{ font-style:normal; font-weight:800; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+.sl-st.up em{ color:var(--acc); }
+.sl-st.up{ animation:slup .6s ease-out; }
+@keyframes slup{ 0%{ background:color-mix(in srgb, var(--ec) 35%, transparent); } 100%{ background:transparent; } }
+.sl-tot{ font-size:.66rem; color:var(--sub); text-align:right; font-weight:700; }
+.sl-chl{ display:flex; flex-direction:column; gap:4px; margin-top:6px; text-align:left; }
+.sl-chr{ background:rgba(255,197,61,.08); border:1px solid rgba(255,197,61,.3); border-radius:10px; padding:6px 10px; }
+.sl-chr b{ display:block; font-size:.76rem; font-weight:900; color:#ffd77a; }
+.sl-chr span{ font-size:.66rem; color:var(--sub); }
+.sl-rec{ font-size:.72rem; color:var(--sub); text-align:left; margin-top:6px; }
+#sl-bh{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; }
+#sl-bh b{ font-size:.95rem; font-weight:900; color:var(--acc); }
+.sl-kc{ font-size:.72rem; font-weight:800; color:var(--sub); font-variant-numeric:tabular-nums; }
+.sl-fs{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.sl-f{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:8px 10px; text-align:left; min-width:0; }
+.sl-f.me{ border-color:var(--acc); }
+.sl-fn{ font-size:.8rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sl-hp{ position:relative; height:16px; border-radius:99px; background:var(--surface2); overflow:hidden; margin-top:6px; }
+.sl-hp i{ position:absolute; inset:0; background:var(--green); transform-origin:left; transition:transform .5s ease-out, background .3s; }
+.sl-hp.low i{ background:var(--red); }
+.sl-hp b{ position:relative; display:block; font-size:.6rem; font-weight:800; text-align:center; line-height:16px; text-shadow:0 1px 2px rgba(0,0,0,.8); }
+.sl-f .sl-mini{ gap:5px; font-size:.66rem; }
+.sl-f .sl-chs{ gap:3px; }
+.sl-f .sl-ch{ font-size:.54rem; padding:2px 6px; }
+#sl-bcv{ margin-top:10px; }
+#sl-cx{ min-height:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; margin-top:4px; }
+.sl-cxr{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; width:100%; animation:slpop .3s cubic-bezier(.2,1.4,.4,1); }
+.sl-cxr > i{ font-style:normal; font-size:1.1rem; }
+.sl-ce{ display:flex; flex-direction:column; align-items:center; gap:3px; }
+.sl-ce b{ display:grid; place-items:center; width:38px; height:38px; border-radius:50%; font-size:1.1rem; font-weight:900; box-shadow:0 0 0 2px rgba(255,255,255,.4); }
+.sl-ce small{ font-size:.68rem; font-weight:800; color:var(--sub); }
+.sl-ce.adv small{ color:var(--acc); }
+.sl-ce.adv b{ box-shadow:0 0 0 3px var(--acc), 0 0 18px var(--acc); }
+.sl-ce.dis small{ color:#8e8e98; }
+.sl-tags{ display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
+.sl-tag{ font-size:.6rem; font-weight:800; padding:2px 7px; border-radius:99px; background:rgba(255,197,61,.14); color:#ffd77a; }
+#sl-stop{ margin-top:10px; width:100%; }
+#sl-bnote{ font-size:.82rem; color:var(--sub); min-height:1.4em; margin-top:10px; font-weight:700; }
+#sl-bnote.win{ color:var(--acc); font-size:1rem; }
+#sl-bnote.lose{ color:var(--red); font-size:1rem; }
+.sl-rt{ font-size:1.3rem; font-weight:900; margin:4px 0 8px; }
+.sl-my{ font-size:1.05rem; font-weight:900; padding:10px; border-radius:14px; background:var(--surface); border:1px solid var(--line); }
+.sl-my.win{ color:var(--acc); border-color:var(--acc); }
+.sl-my.lose{ color:#ff8a80; }
+.sl-bl{ display:flex; flex-direction:column; gap:3px; margin-top:8px; font-size:.72rem; color:var(--sub); }
+.sl-rows{ display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.sl-row{ display:grid; grid-template-columns:36px 1fr auto; column-gap:8px; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:8px 12px; text-align:left; }
+.sl-row.me{ border-color:var(--acc); }
+.sl-row > b{ grid-row:span 2; font-size:.8rem; font-weight:900; color:var(--sub); }
+.sl-row:first-child > b{ color:var(--acc); }
+.sl-rn{ font-size:.9rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sl-row em{ font-style:normal; font-size:.95rem; font-weight:900; font-variant-numeric:tabular-nums; }
+.sl-row small{ grid-column:2 / 4; font-size:.62rem; color:var(--sub); }
+.sl-nx{ margin-top:14px; font-size:.78rem; color:var(--sub); }
+.sl-dct{ font-size:2.2rem; font-weight:900; margin:10px 0; color:var(--acc); letter-spacing:.1em; }
+.sl-dcv{ display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center; margin:10px 0; }
+.sl-dcv b{ font-size:1.1rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sl-dcv i{ font-style:normal; font-weight:900; color:var(--red); }
+.sl-dcb{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:2px 0 6px; }
+.sl-dcb > div{ padding:10px; border-radius:14px; border:1px solid var(--line); background:var(--surface); text-align:left; min-width:0; }
+.sl-dcb > div.me{ border-color:var(--acc); }
+.sl-dcb small{ display:block; font-size:.62rem; font-weight:700; color:var(--sub); }
+.sl-dcb .sl-mini{ gap:5px; font-size:.7rem; }
+.sl-dcb .sl-chs{ gap:3px; }
+.sl-dcb .sl-ch{ font-size:.56rem; padding:2px 6px; }
+.sl-wx{ display:block; width:100%; max-width:260px; margin:4px auto 6px; }
 </style>
 </head>
 <body>
@@ -668,6 +792,7 @@ body:not(.solo) .solo-only{ display:none; }
   <symbol id="i-thumbs" viewBox="0 0 24 24"><path d="M7.5 12V5.5a2 2 0 0 1 4 0V12"/><rect x="5" y="12" width="14" height="9" rx="3"/><path d="M11.5 15.5H19M11.5 18.5H19"/></symbol>
   <symbol id="i-arena" viewBox="0 0 24 24"><path d="M4 4l9.5 9.5M4 4v3.5M4 4h3.5"/><path d="M20 4l-9.5 9.5M20 4v3.5M20 4h-3.5"/><path d="M8 15l-3 3 1 1 3-3M16 15l3 3-1 1-3-3"/><path d="M6.5 13.5l4 4M17.5 13.5l-4 4"/></symbol>
   <symbol id="i-race" viewBox="0 0 24 24"><path d="M3.5 16.5a8.5 8.5 0 0 1 17 0"/><path d="M12 16.5l4.2-5"/><circle cx="12" cy="16.5" r="1.3"/><path d="M6.2 12.4l1.2.8M17.8 12.4l-1.2.8M12 8v1.4"/><path d="M3 20h18"/></symbol>
+  <symbol id="i-slot" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="15" height="13" rx="2.5"/><path d="M7.5 9v6M12.5 9v6"/><path d="M17.5 13.5h3V8.5"/><circle cx="20.5" cy="6.5" r="1.6"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z"/><path d="M8 9.5h8M8 12h5"/></symbol>
   <symbol id="i-flip" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M10.5 9.5l2-1.5v8"/></symbol>
   <symbol id="i-mix" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.6"/></symbol>
@@ -700,7 +825,7 @@ body:not(.solo) .solo-only{ display:none; }
   <h1 class="t">ONLINE</h1>
   <div class="sub">各自のスマホで遊ぶ。</div>
   <div class="field"><label for="name">ニックネーム(8文字まで・本名はNG)</label><input type="text" id="name" maxlength="8" placeholder="例: たろう" autocomplete="off"></div>
-  <div class="gsel" id="seg-game"><button data-g="arena" class="g-arena"><span class="tile"><svg class="ic"><use href="#i-arena"/></svg></span><span><b>ARENA</b><small>育成バトル</small></span></button><button data-g="race" class="g-race"><span class="tile"><svg class="ic"><use href="#i-race"/></svg></span><span><b>RACE</b><small>育成レース</small></span></button><div class="gsel-h">MINI GAMES<small>ミニゲーム</small></div><button data-g="tap" class="g-tap"><span class="tile"><svg class="ic"><use href="#i-draw"/></svg></span><span><b>DRAW</b><small>早撃ち</small></span></button><button data-g="stop" class="g-stop"><span class="tile"><svg class="ic"><use href="#i-blind"/></svg></span><span><b>BLIND</b><small>見えないタイマー</small></span></button><button data-g="ise" class="g-ise"><span class="tile"><svg class="ic"><use href="#i-thumbs"/></svg></span><span><b>THUMBS</b><small>いっせーのーせ</small></span></button><button data-g="core" class="g-core"><span class="tile"><svg class="ic"><use href="#i-core"/></svg></span><span><b>CORE</b><small>爆弾リレー</small></span></button><button data-g="flip" class="g-flip"><span class="tile"><svg class="ic"><use href="#i-flip"/></svg></span><span><b>FLIP</b><small>数字めくり</small></span></button><button data-g="twist" class="g-twist"><span class="tile"><svg class="ic"><use href="#i-twist"/></svg></span><span><b>TWIST</b><small>ひっかけ早押し</small></span></button><button data-g="trace" class="g-trace"><span class="tile"><svg class="ic"><use href="#i-trace"/></svg></span><span><b>TRACE</b><small>なぞり耐久</small></span></button><button data-g="mix" class="g-mix"><span class="tile"><svg class="ic"><use href="#i-mix"/></svg></span><span><b>MIX</b><small>ミニゲーム連戦(ランダム)</small></span></button></div>
+  <div class="gsel" id="seg-game"><button data-g="arena" class="g-arena"><span class="tile"><svg class="ic"><use href="#i-arena"/></svg></span><span><b>ARENA</b><small>育成バトル</small></span></button><button data-g="race" class="g-race"><span class="tile"><svg class="ic"><use href="#i-race"/></svg></span><span><b>RACE</b><small>育成レース</small></span></button><button data-g="slot" class="g-slot wide"><span class="tile"><svg class="ic"><use href="#i-slot"/></svg></span><span><b>JACKPOT</b><small>スロットバトル</small></span></button><div class="gsel-h">MINI GAMES<small>ミニゲーム</small></div><button data-g="tap" class="g-tap"><span class="tile"><svg class="ic"><use href="#i-draw"/></svg></span><span><b>DRAW</b><small>早撃ち</small></span></button><button data-g="stop" class="g-stop"><span class="tile"><svg class="ic"><use href="#i-blind"/></svg></span><span><b>BLIND</b><small>見えないタイマー</small></span></button><button data-g="ise" class="g-ise"><span class="tile"><svg class="ic"><use href="#i-thumbs"/></svg></span><span><b>THUMBS</b><small>いっせーのーせ</small></span></button><button data-g="core" class="g-core"><span class="tile"><svg class="ic"><use href="#i-core"/></svg></span><span><b>CORE</b><small>爆弾リレー</small></span></button><button data-g="flip" class="g-flip"><span class="tile"><svg class="ic"><use href="#i-flip"/></svg></span><span><b>FLIP</b><small>数字めくり</small></span></button><button data-g="twist" class="g-twist"><span class="tile"><svg class="ic"><use href="#i-twist"/></svg></span><span><b>TWIST</b><small>ひっかけ早押し</small></span></button><button data-g="trace" class="g-trace"><span class="tile"><svg class="ic"><use href="#i-trace"/></svg></span><span><b>TRACE</b><small>なぞり耐久</small></span></button><button data-g="mix" class="g-mix"><span class="tile"><svg class="ic"><use href="#i-mix"/></svg></span><span><b>MIX</b><small>ミニゲーム連戦(ランダム)</small></span></button></div>
   <div class="help" style="margin-top:8px">ホストが遊ぶゲーム(ロビーでも変えられます)</div>
   <button class="btn main" id="b-host">部屋を作る(ホスト)</button>
   <button class="btn" id="b-join">参加する(QRを読む)</button>
@@ -737,7 +862,7 @@ body:not(.solo) .solo-only{ display:none; }
   <div class="plist" id="l-list"></div>
   <div class="help" id="l-help"></div>
   <div id="l-hostctl" class="hide" style="width:100%;flex-direction:column;align-items:center">
-    <div class="gsel" id="l-seg"><button data-g="arena" class="g-arena"><span class="tile"><svg class="ic"><use href="#i-arena"/></svg></span><span><b>ARENA</b><small>育成バトル</small></span></button><button data-g="race" class="g-race"><span class="tile"><svg class="ic"><use href="#i-race"/></svg></span><span><b>RACE</b><small>育成レース</small></span></button><div class="gsel-h">MINI GAMES<small>ミニゲーム</small></div><button data-g="tap" class="g-tap"><span class="tile"><svg class="ic"><use href="#i-draw"/></svg></span><span><b>DRAW</b><small>早撃ち</small></span></button><button data-g="stop" class="g-stop"><span class="tile"><svg class="ic"><use href="#i-blind"/></svg></span><span><b>BLIND</b><small>見えないタイマー</small></span></button><button data-g="ise" class="g-ise"><span class="tile"><svg class="ic"><use href="#i-thumbs"/></svg></span><span><b>THUMBS</b><small>いっせーのーせ</small></span></button><button data-g="core" class="g-core"><span class="tile"><svg class="ic"><use href="#i-core"/></svg></span><span><b>CORE</b><small>爆弾リレー</small></span></button><button data-g="flip" class="g-flip"><span class="tile"><svg class="ic"><use href="#i-flip"/></svg></span><span><b>FLIP</b><small>数字めくり</small></span></button><button data-g="twist" class="g-twist"><span class="tile"><svg class="ic"><use href="#i-twist"/></svg></span><span><b>TWIST</b><small>ひっかけ早押し</small></span></button><button data-g="trace" class="g-trace"><span class="tile"><svg class="ic"><use href="#i-trace"/></svg></span><span><b>TRACE</b><small>なぞり耐久</small></span></button><button data-g="mix" class="g-mix"><span class="tile"><svg class="ic"><use href="#i-mix"/></svg></span><span><b>MIX</b><small>ミニゲーム連戦(ランダム)</small></span></button></div>
+    <div class="gsel" id="l-seg"><button data-g="arena" class="g-arena"><span class="tile"><svg class="ic"><use href="#i-arena"/></svg></span><span><b>ARENA</b><small>育成バトル</small></span></button><button data-g="race" class="g-race"><span class="tile"><svg class="ic"><use href="#i-race"/></svg></span><span><b>RACE</b><small>育成レース</small></span></button><button data-g="slot" class="g-slot wide"><span class="tile"><svg class="ic"><use href="#i-slot"/></svg></span><span><b>JACKPOT</b><small>スロットバトル</small></span></button><div class="gsel-h">MINI GAMES<small>ミニゲーム</small></div><button data-g="tap" class="g-tap"><span class="tile"><svg class="ic"><use href="#i-draw"/></svg></span><span><b>DRAW</b><small>早撃ち</small></span></button><button data-g="stop" class="g-stop"><span class="tile"><svg class="ic"><use href="#i-blind"/></svg></span><span><b>BLIND</b><small>見えないタイマー</small></span></button><button data-g="ise" class="g-ise"><span class="tile"><svg class="ic"><use href="#i-thumbs"/></svg></span><span><b>THUMBS</b><small>いっせーのーせ</small></span></button><button data-g="core" class="g-core"><span class="tile"><svg class="ic"><use href="#i-core"/></svg></span><span><b>CORE</b><small>爆弾リレー</small></span></button><button data-g="flip" class="g-flip"><span class="tile"><svg class="ic"><use href="#i-flip"/></svg></span><span><b>FLIP</b><small>数字めくり</small></span></button><button data-g="twist" class="g-twist"><span class="tile"><svg class="ic"><use href="#i-twist"/></svg></span><span><b>TWIST</b><small>ひっかけ早押し</small></span></button><button data-g="trace" class="g-trace"><span class="tile"><svg class="ic"><use href="#i-trace"/></svg></span><span><b>TRACE</b><small>なぞり耐久</small></span></button><button data-g="mix" class="g-mix"><span class="tile"><svg class="ic"><use href="#i-mix"/></svg></span><span><b>MIX</b><small>ミニゲーム連戦(ランダム)</small></span></button></div>
     <div id="l-arena" class="hide" style="width:100%;max-width:420px">
       <div class="aopt"><span>育成タイム</span><div class="seg2"><button data-m="1">1分</button><button data-m="3">3分</button><button data-m="5" class="on">5分</button><button data-m="10">10分</button></div></div>
       <div class="aopt"><span>ゲージ</span><div class="seg2"><button data-h="0" class="on">ふつう(10秒)</button><button data-h="1">ハード(5秒)</button></div></div>
@@ -749,6 +874,11 @@ body:not(.solo) .solo-only{ display:none; }
       <div class="aopt"><span>ガレージ</span><div class="seg2"><button data-m="1">1分</button><button data-m="3" class="on">3分</button><button data-m="5">5分</button></div></div>
       <div class="aopt"><span>ゲージ</span><div class="seg2"><button data-h="0" class="on">ふつう(10秒)</button><button data-h="1">ハード(5秒)</button></div></div>
       <div class="aopt"><span>グランプリ</span><div class="seg2"><button data-r="1">1戦</button><button data-r="3" class="on">3戦</button></div></div>
+      <div class="aopt"><span>決めるのは</span><div class="seg2"><button data-v="top" class="on">優勝</button><button data-v="last">最下位</button></div></div>
+    </div>
+    <div id="l-slot" class="hide" style="width:100%;max-width:420px">
+      <div class="aopt"><span>ラウンド</span><div class="seg2"><button data-r="5">5回</button><button data-r="8" class="on">8回</button><button data-r="10">10回</button></div></div>
+      <div class="aopt-note" id="l-slt"></div>
       <div class="aopt"><span>決めるのは</span><div class="seg2"><button data-v="top" class="on">優勝</button><button data-v="last">最下位</button></div></div>
     </div>
     <div id="l-core" class="hide" style="width:100%;max-width:420px">
@@ -889,6 +1019,38 @@ body:not(.solo) .solo-only{ display:none; }
   </div>
   <div id="rc-res" class="av"></div>
 </div>
+<!-- JACKPOT -->
+<div class="screen" id="s-slot">
+  <div id="sl-top"></div>
+  <div id="sl-build" class="av">
+    <div class="sl-hud"><div><small>ROUND</small><b id="sl-rd">-</b></div><div><small>残り時間</small><b id="sl-time">--:--</b></div><div><small>コイン</small><b id="sl-coin">0</b></div></div>
+    <div id="sl-tbar"><i></i></div>
+    <div id="sl-opp"></div>
+    <div id="sl-pick"></div>
+    <div id="sl-play">
+      <div id="sl-mach"><canvas id="sl-cv"></canvas></div>
+      <div id="sl-msg"></div>
+      <div id="sl-tg"></div>
+      <div id="sl-hint"></div>
+      <div class="sl-ctl"><button id="sl-go" type="button">SPIN</button><button id="sl-auto" type="button">AUTO</button></div>
+      <div id="sl-wait"></div>
+      <button class="btn" id="sl-ok" type="button">準備OK</button>
+    </div>
+    <div class="ilab">あなたのステータス</div>
+    <div id="sl-me"></div>
+    <button class="cat-open" id="sl-catbtn" type="button">ルールと札の一覧</button>
+  </div>
+  <div id="sl-bt" class="av">
+    <div id="sl-bh"></div>
+    <div class="sl-fs"><div class="sl-f" id="sl-fa"></div><div class="sl-f" id="sl-fb"></div></div>
+    <canvas id="sl-bcv"></canvas>
+    <div id="sl-bbar"><i></i></div>
+    <div id="sl-cx"></div>
+    <button id="sl-stop" type="button">STOP</button>
+    <div id="sl-bnote"></div>
+  </div>
+  <div id="sl-res" class="av"></div>
+</div>
 <div id="a-cat" class="acat"></div>
 <div id="a-info" class="ainfo"></div>
 
@@ -948,6 +1110,7 @@ body:not(.solo) .solo-only{ display:none; }
 <script src="pfx.js"></script>
 <script src="g-arena.js"></script>
 <script src="g-race.js"></script>
+<script src="g-slot.js"></script>
 <script src="bots.js"></script>
 <script src="online.js"></script>
 </body>
