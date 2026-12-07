@@ -17,7 +17,7 @@ function qrSize(){ return Math.min(window.innerWidth - 80, 300); }
 let myName = '';
 try{ myName = clean(localStorage.getItem('nomi-name') || ''); }catch(e){}
 $('name').value = myName;
-let wantGame = ({ '#tap': 'tap', '#stop': 'stop', '#ise': 'ise', '#flip': 'flip', '#twist': 'twist', '#trace': 'trace', '#arena': 'arena', '#race': 'race', '#slot': 'slot', '#mix': 'mix' })[location.hash] || 'core';
+let wantGame = ({ '#tap': 'tap', '#stop': 'stop', '#ise': 'ise', '#flip': 'flip', '#twist': 'twist', '#trace': 'trace', '#arena': 'arena', '#race': 'race', '#mix': 'mix' })[location.hash] || 'core';
 
 // ---------- 音 ----------
 // 音の出口は sound.js がまとめて持つ(画面から抜けると作り直されるので、使うたびに取り直す)
@@ -257,17 +257,6 @@ const RULES = [
     'コースはレースの直前に発表(運)。スキル選びのときに天気予報(雨の確率)が出る。予報ははずれることもある。レースは全員同時。操作はニトロを押すタイミングだけ(1レース1回)',
     'ゴール順にポイント(10・7・5・4・3・2・1・0)。1戦か3戦の合計で順位が決まる',
     'ホストの設定で「優勝を決める」か「最下位を決める」かが変わる'] },
-  { g: 'slot', nm: 'JACKPOT', sub: 'スロットバトル', ic: 'i-slot', r: [
-    '木・火・土・金・水 の5つの属性を、スロットで育てて戦う。最初は全員 全部3',
-    '相性: 木は土に・土は水に・水は火に・火は金に・金は木に強い(バトルで有利ならダメージ2倍、不利なら半分)',
-    '毎ラウンド、まずスロットタイム(50秒)。コイン10枚。ねらう属性を選んでスピンし、STOPを3回押す',
-    '何がそろうかは運(トリプル・つながり・ペア・バラバラ)。リールがすべって、ねらった属性をそろえてくれる',
-    'ランプが光ったら 7 のチャンス(3回)。7 は自分で目押し。777 で全部の属性アップ',
-    'スロットタイムは自分のスマホの中だけで動く(通信なし)。使い残したコインは次のラウンドへ',
-    'そのあと全員同時に1対1のバトル。おたがいのリール(育てた属性ほどマスが多い)を STOP で止めて、出た属性でぶつけ合う。HPが0になるか6回で決着',
-    '勝ち3点・引き分け1点。相手は点数の近い人(奇数のときは、だれかの「影」と戦う)',
-    '2・4・6ラウンドのはじめに、3つの「札」から1つ選べる(5ラウンドなら2・4、10ラウンドなら2・5・8)',
-    '全ラウンドのあと、上位2人の決勝を全員で見る。ホストの設定で「最下位を決める」なら、下位2人の最下位決定戦'] },
   { g: 'flip', nm: 'FLIP', sub: '数字めくり', ic: 'i-flip', r: [
     '1〜30の数字が書かれたカードが30枚、ばらばらに並ぶ',
     '最初の30秒だけ、全部のカードが表向き。どこに何があるか覚えよう',
@@ -326,8 +315,8 @@ function buildRules(){
     const ol = document.createElement('ol');
     x.r.forEach(t => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
     d.appendChild(ol);
-    if(x.g === 'arena' || x.g === 'race' || x.g === 'slot'){
-      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'cat-open'; cb.textContent = x.g === 'arena' ? 'スキルと武器の一覧を見る' : x.g === 'race' ? 'ステータスとスキルの一覧を見る' : 'ルールと札の一覧を見る';
+    if(x.g === 'arena' || x.g === 'race'){
+      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'cat-open'; cb.textContent = x.g === 'arena' ? 'スキルと武器の一覧を見る' : 'ステータスとスキルの一覧を見る';
       cb.addEventListener('click', () => window.NomiGames[x.g].showCatalog()); d.appendChild(cb);
     }
     box.appendChild(d);
@@ -804,7 +793,7 @@ function guestMsg(o){
 //  ボタン
 // =====================================================================
 function saveName(){ myName = clean($('name').value) || 'ゲスト'; $('name').value = myName; try{ localStorage.setItem('nomi-name', myName); }catch(e){} }
-function setWant(g){ wantGame = g; if(!curId) document.body.dataset.game = g; document.querySelectorAll('#seg-game button, #l-seg button').forEach(b => b.classList.toggle('on', b.dataset.g === g)); $('l-arena').classList.toggle('hide', g !== 'arena'); $('l-race').classList.toggle('hide', g !== 'race'); $('l-slot').classList.toggle('hide', g !== 'slot'); $('l-core').classList.toggle('hide', g !== 'core'); $('l-mix').classList.toggle('hide', g !== 'mix'); bcastWant(); }
+function setWant(g){ wantGame = g; if(!curId) document.body.dataset.game = g; document.querySelectorAll('#seg-game button, #l-seg button').forEach(b => b.classList.toggle('on', b.dataset.g === g)); $('l-arena').classList.toggle('hide', g !== 'arena'); $('l-race').classList.toggle('hide', g !== 'race'); $('l-core').classList.toggle('hide', g !== 'core'); $('l-mix').classList.toggle('hide', g !== 'mix'); bcastWant(); }
 // ARENA の育成タイム
 (function(){
   const get = (k, d) => { try{ return localStorage.getItem(k) || d; }catch(e){ return d; } };
@@ -848,18 +837,6 @@ function setWant(g){ wantGame = g; if(!curId) document.body.dataset.game = g; do
   one('r', 'race-n', ['1', '3'], '3');
   one('h', 'race-hard', ['0', '1'], '0');
   one('v', 'race-mode', ['top', 'last'], 'top');
-})();
-// JACKPOT: ラウンド数 / 決めるのは
-(function(){
-  const one = (key, store, ok, d, then) => {
-    const bs = document.querySelectorAll('#l-slot button[data-' + key + ']');
-    let v = d; try{ v = localStorage.getItem(store) || d; }catch(e){}
-    if(!ok.includes(v)) v = d;
-    const set = x => { bs.forEach(b => b.classList.toggle('on', b.dataset[key] === x)); try{ localStorage.setItem(store, x); }catch(e){} if(then) then(x); };
-    set(v); bs.forEach(b => b.addEventListener('click', () => set(b.dataset[key])));
-  };
-  one('r', 'slot-n', ['5', '8', '10'], '8', x => { $('l-slt').textContent = 'だいたい ' + ({ '5': 9, '8': 14, '10': 17 })[x] + '分'; });
-  one('v', 'slot-mode', ['top', 'last'], 'top');
 })();
 // MIX: 戦数
 (function(){

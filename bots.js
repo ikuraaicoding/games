@@ -236,68 +236,7 @@ function make(id, send, chat){
     }
   };
 
-  // ---------------- JACKPOT ----------------
-  // スロット: 性格(育て方)で ねらう属性を決める。目押しは少しずれる(ときどき押すのが遅れる)
-  // 記録はスロットタイムの途中で送る。バトル: 自分の得意 / 相手の得意に強い属性 / 半々 / でたらめ をねらって STOP
-  const SL = () => window.NomiGames && window.NomiGames.slot ? window.NomiGames.slot._eng : null;
-  // いちばん多い属性(同じ数なら pref を選ぶ)
-  const slTop = (lv, pref) => { const mx = Math.max(...lv); return Number.isInteger(pref) && lv[pref] === mx ? pref : lv.indexOf(mx); };
-  const slFlat = lv => lv.every(v => v === lv[0]);
-  function slStop(a, k, w, delay){
-    const X = SL(), b = a.bt; if(!X || !b) return;
-    let want = -1;
-    if(a.bs === 'main') want = slTop(b.lv, a.home);
-    else if(a.bs === 'counter') want = X.WEAK(slTop(b.ol));
-    else if(a.bs === 'mix') want = rnd() < .5 ? slTop(b.lv, a.home) : X.WEAK(slTop(b.ol));
-    const n = X.B.BR, idx = [];
-    b.reel.forEach((v, j) => { if(v === want) idx.push(j); });
-    let p = ri(0, n - 1);
-    if(idx.length){ p = idx[ri(0, idx.length - 1)]; const d = rnd(); if(d < .15) p--; else if(d < .3) p++; p = ((p % n) + n) % n; }
-    const ww = Number.isFinite(w) ? w : 3000;
-    later(() => send({ t: 'stop', r: b.r, k, p }), delay + ri(450, Math.max(500, ww - 700)));
-  }
-  const slot = {
-    begin(){ S.sl = { sty: ['mono', 'dual', 'counter', 'mix'][ri(0, 3)], home: ri(0, 4), bs: ['main', 'counter', 'mix', 'rand'][ri(0, 3)], bt: null }; },
-    msg(m){
-      const a = S.sl, X = SL(); if(!X) return;
-      if(m.t === 'rb' && Number.isInteger(m.r) && Array.isArray(m.ps) && Array.isArray(m.pr) && Number.isFinite(m.rem)){
-        const me = m.ps.find(x => Array.isArray(x) && x[0] === id); if(!me) return;
-        const seed = me[1], st = { lv: me[2].slice(), co: me[9], jp: me[10], ch: me[3].map(i => X.CH_KEYS[i]) };
-        const pr = m.pr.find(x => Array.isArray(x) && (x[0] === id || x[1] === id));
-        const oid = !pr ? -1 : pr[0] === id ? (pr[1] === -1 ? pr[2] : pr[1]) : pr[0];
-        const op = m.ps.find(x => Array.isArray(x) && x[0] === oid);
-        const ctr = op && !slFlat(op[2]) ? X.WEAK(slTop(op[2])) : a.home;      // 相手がまだ同じステータスなら、自分の好きな属性
-        let c = -1;
-        if(m.cr === 1 && st.ch.length < 3){ const off = X.offerOf(st, seed, m.r); c = ri(0, off.length - 1); X.pickCharm(st, off[c]); }
-        const press = (i, want) => { const idx = []; X.REELS[i].forEach((v, j) => { if(v === want) idx.push(j); }); let p = idx[ri(0, idx.length - 1)] - ri(0, 2); if(rnd() < .12) p += 3; return ((p % X.RN) + X.RN) % X.RN; };
-        const sp = [];
-        for(let k = 0; st.co > 0; k++){
-          st.co--;
-          const tg = a.sty === 'mono' ? a.home : a.sty === 'dual' ? (k % 2 ? a.home : X.GEN(a.home)) : a.sty === 'counter' ? ctr : (k % 2 ? slTop(st.lv, a.home) : ctr);
-          const pl = X.plan(st, seed, m.r, k, tg), syms = [], e = [tg];
-          for(let i = 0; i < 3; i++){ const p = press(i, pl.mode === 'ch' ? X.SEVEN : tg); const s = X.stopReel(pl, i, p, syms); e.push(p); syms.push(X.REELS[i][(p + s) % X.RN]); }
-          X.finishSpin(st, pl, syms);
-          sp.push(e);
-        }
-        later(() => send({ t: 'log', r: m.r, c, sp }), Math.min(m.rem - 1500, ri(18000, 44000)));
-      }else if(m.t === 'bt' && Array.isArray(m.f)){
-        const fi = m.f.findIndex(x => Array.isArray(x) && (x[0] === id || x[4] === id));
-        if(fi < 0){ a.bt = null; return; }
-        const x = m.f[fi], side = x[0] === id ? 0 : 1;
-        const lv = side ? x[5] : x[1], ol = side ? x[1] : x[5];
-        if(!Array.isArray(lv) || !Array.isArray(ol)){ a.bt = null; return; }
-        a.bt = { r: m.r, fi, lv, ol, reel: X.battleReel(lv), mk: m.mk, done: false };
-      }else if(m.t === 'cl' && a.bt && m.r === a.bt.r && m.k === 0){
-        slStop(a, 0, m.w, 0);
-      }else if(m.t === 'cr' && a.bt && m.r === a.bt.r && Array.isArray(m.x) && Number.isInteger(m.k)){
-        const x = m.x[a.bt.fi];
-        if(!Array.isArray(x) || x[6] <= 0 || x[7] <= 0 || m.k + 1 >= a.bt.mk) a.bt.done = true;
-        if(!a.bt.done && m.nx > 0) slStop(a, m.k + 1, m.w, m.nx);
-      }
-    }
-  };
-
-  const G = { tap, stop, ise, core, flip, twist, trace, arena, race, slot };
+  const G = { tap, stop, ise, core, flip, twist, trace, arena, race };
   // チャット: 人(CPU以外)がスタンプや一言を送ったら、たまにスタンプで返す(連投はしない)
   const REPLY = ['😂', '😭', '😱', '🔥', '👏', '🙏', '😎', '🤯'];
   let lastChat = 0;
