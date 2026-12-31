@@ -317,7 +317,7 @@ function buildRules(){
     x.r.forEach(t => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
     d.appendChild(ol);
     if(x.g === 'arena' || x.g === 'race' || x.g === 'forge'){
-      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'cat-open'; cb.textContent = x.g === 'forge' ? '図鑑を見る(アイテム・守護神・状態異常)' : x.g === 'arena' ? 'スキルと武器の一覧を見る' : 'ステータスとスキルの一覧を見る';
+      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'cat-open'; cb.textContent = x.g === 'forge' ? '図鑑を見る(カード・守護神・状態異常)' : x.g === 'arena' ? 'スキルと武器の一覧を見る' : 'ステータスとスキルの一覧を見る';
       cb.addEventListener('click', () => window.NomiGames[x.g].showCatalog()); d.appendChild(cb);
     }
     box.appendChild(d);

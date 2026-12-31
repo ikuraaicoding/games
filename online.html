@@ -687,23 +687,20 @@ body:has(#s-forge.active) #chat-btn svg.ic{ width:20px; height:20px; }
 .fg-p.tgt{ border-color:var(--red); background:#ffe1da; }
 .fg-p.can{ border-color:var(--acc); box-shadow:0 0 0 2px var(--acc); }
 .fg-p.dead{ opacity:.45; } .fg-p.dead b{ text-decoration:line-through; } .fg-p.dead .v{ font-size:.72rem; }
-#fg-bar{ height:6px; flex:none; background:var(--surface2); border-radius:3px; margin:8px 0; overflow:hidden; }
-#fg-bar i{ display:block; height:100%; background:var(--acc); transform-origin:left; transition:transform .15s linear; }
-#fg-bar.hot i{ background:var(--red); }
 #fg-stage{ flex:1 0 auto; min-height:104px; max-height:260px; display:flex; flex-direction:column; justify-content:center; gap:4px; padding:4px 2px; }
 #fg-stage > b{ font-size:1.12rem; font-weight:800; }
 #fg-stage > p{ margin:0; font-size:.8rem; line-height:1.5; color:var(--sub); }
 #fg-stage > p.me{ color:var(--text); font-weight:800; }
 #fg-stage > p.bad{ color:var(--red); font-weight:800; }
 #fg-stage > p.hap{ color:var(--acc); font-weight:800; font-size:.95rem; }
-/* 手持ち: 絵のタイル + 大きな数字 */
+/* 手札: 絵のタイル + 大きな数字 */
 #fg-hand{ flex:none; display:grid; grid-template-columns:repeat(5,1fr); gap:8px 7px; min-height:84px; margin-top:8px; }
 .fg-c{ position:relative; display:flex; flex-direction:column; align-items:center; min-width:0; padding:0; border:0; background:none; color:var(--text); }
 .fg-c .fg-ic{ width:100%; height:auto; aspect-ratio:1/.92; font-size:34px; padding-bottom:9px; border-radius:12px; border:2px solid var(--line2); background:#fffaf1; }
 .fg-c .fg-ic.e1{ background:#ffd9c4; } .fg-c .fg-ic.e2{ background:#d5ebfa; } .fg-c .fg-ic.e3{ background:#ffefac; }
 .fg-c .num{ margin-top:-13px; position:relative; min-width:74%; padding:1px 6px; border-radius:99px; border:2px solid #fbf1e1; color:#fff; font-size:1rem; line-height:1.25; font-weight:800; text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .fg-c .num small{ font-size:.66rem; margin-right:2px; }
-.fg-c .num.a{ background:var(--a); } .fg-c .num.g{ background:var(--g); } .fg-c .num.h{ background:var(--h); }
+.fg-c .num.a{ background:var(--a); } .fg-c .num.g{ background:var(--g); } .fg-c .num.h{ background:var(--h); } .fg-c .num.w{ background:#6b4aa8; } .fg-c .num.w small{ font-size:.76rem; margin:0; } .fg-st i.w{ color:#6b4aa8; font-size:.8rem; }
 .fg-c .o{ font-size:.6rem; line-height:1.3; min-height:1.3em; font-weight:700; color:var(--sub); white-space:nowrap; }
 .fg-c .t{ position:absolute; left:4px; top:3px; font-size:.62rem; line-height:1.2; max-width:3.2em; text-align:left; word-break:break-all; }
 .fg-c .fg-ic.rare{ border-color:#d69a00; box-shadow:inset 0 0 0 2px #ffd76a; }
@@ -1005,7 +1002,6 @@ body[data-game="forge"] #l-start{ background:var(--acc); color:var(--acc-ink); p
 <div class="screen" id="s-forge">
   <div class="fg-head"><b id="fg-top"></b><span id="fg-hap"></span><button id="fg-book-btn" type="button"><svg class="ic"><use href="#i-book"/></svg>図鑑</button></div>
   <div id="fg-pl"></div>
-  <div id="fg-bar"><i></i></div>
   <div id="fg-stage"></div>
   <div id="fg-hand"></div>
   <div id="fg-panel"></div>
