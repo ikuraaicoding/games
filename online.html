@@ -672,10 +672,10 @@ body:has(#s-forge.active) #chat-btn svg.ic{ width:20px; height:20px; }
 #fg-book-btn svg.ic{ width:20px; height:20px; }
 /* みんなの札 */
 #fg-pl{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-.fg-p{ position:relative; display:grid; grid-template-columns:auto 1fr auto; align-items:center; column-gap:6px; row-gap:3px; min-width:0; padding:6px 10px 6px 14px; border-radius:6px; border:1.5px solid var(--line2); background:var(--surface); text-align:left; }
+.fg-p{ position:relative; display:grid; grid-template-columns:minmax(36px,1fr) auto auto; align-items:center; column-gap:5px; row-gap:3px; min-width:0; padding:6px 8px 6px 12px; border-radius:6px; border:1.5px solid var(--line2); background:var(--surface); text-align:left; }
 .fg-p::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:5px; border-radius:4px 0 0 4px; background:var(--line2); }
-.fg-p b{ grid-column:1; font-size:.86rem; font-weight:800; white-space:nowrap; max-width:86px; overflow:hidden; text-overflow:ellipsis; }
-.fg-p .s{ grid-column:2; grid-row:1; font-size:.64rem; font-weight:700; white-space:nowrap; overflow:hidden; }
+.fg-p b{ grid-column:1; font-size:.86rem; font-weight:800; white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.fg-p .s{ grid-column:2; grid-row:1; font-size:.64rem; font-weight:700; white-space:nowrap; overflow:hidden; } .fg-p .s.x{ font-size:.5rem; letter-spacing:-1px; }
 .fg-p .v{ grid-column:3; grid-row:1; font-size:1.12rem; line-height:1.15; font-weight:800; font-variant-numeric:tabular-nums; }
 .fg-p .v small{ font-size:.58rem; margin-right:2px; color:var(--sub); }
 .fg-p .hp{ grid-column:1 / 3; grid-row:2; height:6px; border-radius:3px; background:var(--surface2); overflow:hidden; }
@@ -719,6 +719,10 @@ body:has(#s-forge.active) #chat-btn svg.ic{ width:20px; height:20px; }
 #s-forge .btn.main{ flex:1.5; background:var(--acc); border-color:#8f2d06; color:#fff; font-size:1.06rem; }
 #s-forge .btn:active{ background:var(--surface2); } #s-forge .btn.main:active{ background:#b93b0a; }
 #s-forge.aim #fg-stage{ display:none; }
+/* 守護神えらび: 3つの候補が1画面に入るように、手持ちを小さくする */
+#s-forge.god #fg-stage{ flex:none; min-height:0; padding:0 2px; gap:0; }
+#s-forge.god #fg-hand{ grid-template-columns:repeat(7,1fr); gap:4px 5px; min-height:0; }
+#s-forge.god .fg-c .fg-ic{ font-size:24px; border-radius:9px; } #s-forge.god .fg-c .num{ font-size:.76rem; padding:0 3px; min-width:84%; } #s-forge.god .fg-c .t{ font-size:.5rem; }
 .fg-tg{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
 .fg-tg button small{ display:block; font-size:.68rem; color:var(--sub); }
 .fg-tg button{ min-width:0; padding:7px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-radius:10px; border:2px solid var(--acc); background:var(--surface); color:var(--text); font-size:.9rem; font-weight:800; }
@@ -728,6 +732,16 @@ body:has(#s-forge.active) #chat-btn svg.ic{ width:20px; height:20px; }
 .fg-calc .o small{ font-size:1.2rem; padding-bottom:4px; }
 .fg-calc b{ font-size:1.6rem; font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums; }
 .fg-calc .g b{ color:var(--g); } .fg-calc .a b{ color:var(--a); } .fg-calc .bad b{ color:var(--red); }
+#s-forge .btn.god{ flex:1.2; background:#ffd76a; border-color:#a87400; color:#3b2a00; }
+.fg-god{ display:flex; align-items:center; gap:12px; text-align:left; padding:9px 12px; border-radius:10px; border:2px solid var(--line2); background:var(--surface); color:var(--text); }
+.fg-god:active{ border-color:var(--acc); }
+.fg-god .i{ flex:none; font-size:34px; line-height:1; } .fg-god .c{ min-width:0; }
+.fg-god b{ display:block; font-size:.98rem; font-weight:800; } .fg-god small{ display:block; font-size:.72rem; line-height:1.45; color:var(--sub); }
+.fg-hint.warn2{ color:var(--red); font-size:.74rem; }
+.fg-p .n i{ font-style:normal; letter-spacing:-1px; margin-right:5px; font-size:.6rem; color:#b98a1a; } .fg-p .n i.full{ color:var(--acc); }
+/* 7〜8人のとき: 下のボタンが切れないように、まん中の文をへらす */
+#s-forge.many.pick #fg-stage{ min-height:0; } #s-forge.many.pick #fg-stage > p, #s-forge.many.god #fg-stage > p{ display:none; }
+#s-forge.many.god .fg-god{ padding:5px 10px; } #s-forge.many.god .fg-god .i{ font-size:28px; } #s-forge.many.god .fg-god small{ font-size:.67rem; line-height:1.38; } #s-forge.many.god #fg-panel{ gap:5px; }
 /* 物のくわしい説明(画面と図鑑で共通) */
 .fg-det{ display:flex; gap:12px; align-items:flex-start; text-align:left; padding:6px 0; }
 .fg-det .r{ flex:1; min-width:0; }
