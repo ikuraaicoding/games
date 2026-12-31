@@ -19,9 +19,9 @@ window.NomiGames = window.NomiGames || {};
 
 const CFG = {
   HAND: 7, MAX: 9, DRAW: 2, SEEK: 3, GUARDS: 3,
-  MIX: .6, BIG_P: .1, BIG_K: 1.3, CAP: 60, TR_MAX: 3, LV_MAX: 3, POI_MAX: 6,
+  MIX: .6, CAP: 60, TR_MAX: 3, LV_MAX: 3, POI_MAX: 6,
   HP: { 2: 46, 3: 36, 4: 30, 5: 27, 6: 25, 7: 23, 8: 22 },
-  HOT_R: 7, HOT_D: 3,                                    // 7周目から、周のはじめに全員がダメージ(1周ごとに3ずつ増える)
+  HOT_R: 7, HOTS: [0, 3, 5, 7, 10], HOT_D: 3,             // 炉の熱: HOTS の中からホストが選んだ周(0=なし。はじめは HOT_R)から、周のはじめに全員がダメージ(1周ごとに3ずつ増える)
   TURN_MS: 45000, DEF_MS: 20000, HAP_MS: 3600, SHOW_MS: 3400, FIRST_MS: 2600
 };
 
@@ -151,7 +151,7 @@ function nameOf(it){
   let s = ''; c.forEach(b => { s += b === it.b ? '超' : BASE[b].ad; });
   return s + BASE[it.b].nm;
 }
-// 合体: 1つ目 + 2つ目の60%。属性と性質は2つ目が優先。o = { big: 大成功, hot: 炉の暴走 }
+// 合体: 1つ目 + 2つ目の60%。属性と性質は2つ目が優先。o = { hot: 炉の暴走 }
 function fuse(A, B, u, o){
   o = o || {};
   const r = A.n === 1 && B.n === 1 ? RMAP.get(pk2(A.b, B.b)) : undefined;
@@ -163,7 +163,6 @@ function fuse(A, B, u, o){
     B.tr.concat(A.tr).forEach(([k, l]) => { const t = tr.find(x => x[0] === k); if(t) t[1] = Math.min(CFG.LV_MAX, t[1] + l); else if(tr.length < CFG.TR_MAX) tr.push([k, l]); });
     it = { u, b: A.b, ad: A.ad.concat([B.b]).slice(-2), a: add(A.a, B.a), g: add(A.g, B.g), h: add(A.h, B.h), el: B.el || A.el, tr, n: Math.min(99, A.n + B.n), x: A.x || B.x };
   }
-  if(o.big){ it.a = Math.ceil(it.a * CFG.BIG_K); it.g = Math.ceil(it.g * CFG.BIG_K); it.h = Math.ceil(it.h * CFG.BIG_K); }
   if(o.hot && !it.x){ it.a *= 2; it.x = 1; }
   it.a = Math.min(CFG.CAP, it.a); it.g = Math.min(CFG.CAP, it.g); it.h = Math.min(CFG.CAP, it.h);
   return it;
@@ -171,10 +170,11 @@ function fuse(A, B, u, o){
 // 守りの数字が、相手の属性でどう変わるか
 const elMul = (atkEl, gEl) => beats(atkEl, gEl) ? .5 : beats(gEl, atkEl) ? 2 : 1;
 
-function newGame(ids, rnd){
+// hot: 炉の熱が始まる周(0 = なし)
+function newGame(ids, rnd, hot){
   const n = ids.length, hp = CFG.HP[Math.max(2, Math.min(8, n))];
   const od = ids.slice(); for(let i = n - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [od[i], od[j]] = [od[j], od[i]]; }
-  const G = { rnd, od, P: new Map(), ti: -1, rd: 0, hap: '', lastHap: '', uid: 1, stamp: 0, cur: -1 };
+  const G = { rnd, od, P: new Map(), ti: -1, rd: 0, hap: '', lastHap: '', uid: 1, stamp: 0, cur: -1, hot: CFG.HOTS.includes(hot) ? hot : CFG.HOT_R };
   od.forEach(id => G.P.set(id, { id, hp, max: hp, hand: [], poi: 0, crs: 0, stk: 0, late: 0, out: 0 }));
   od.forEach(id => give(G, id, CFG.HAND));
   return G;
@@ -211,6 +211,7 @@ function nextTurn(G){
   if(wrap){ G.rd++; G.hap = ''; }
   return wrap;
 }
+const heatAt = (hot, rd) => (rd - hot + 1) * CFG.HOT_D;
 // 周のはじめ: ハプニング(2周目から)と、炉の熱(長引いたとき)
 function roundStart(G){
   const ev = [];
@@ -220,8 +221,8 @@ function roundStart(G){
   const al = alive(G);
   if(G.hap === 'rain') al.forEach(id => give(G, id, 2));
   if(G.hap === 'wind'){ const hs = al.map(id => P(G, id).hand); al.forEach((id, i) => { P(G, id).hand = hs[(i - 1 + al.length) % al.length]; }); }
-  if(G.rd >= CFG.HOT_R){
-    const d = (G.rd - CFG.HOT_R + 1) * CFG.HOT_D;
+  if(G.hot && G.rd >= G.hot){
+    const d = heatAt(G.hot, G.rd);
     al.forEach(id => hurt(P(G, id), d)); ev.push({ k: 'heat', d }); const dead = bury(G); if(dead.length) ev.push({ k: 'dead', ids: dead });
   }
   return ev;
@@ -240,9 +241,9 @@ function doFuse(G, x, y){
   const p = P(G, G.cur); if(x === y || p.nofu) return null;
   if(!p.hand.some(i => i.u === x) || !p.hand.some(i => i.u === y)) return null;
   const at = p.hand.findIndex(i => i.u === x), A = p.hand[at], B = p.hand.find(i => i.u === y);
-  const big = G.rnd() < CFG.BIG_P, it = fuse(A, B, G.uid++, { big, hot: G.hap === 'hot' });
+  const it = fuse(A, B, G.uid++, { hot: G.hap === 'hot' });
   p.hand[at] = it; take(p, y);
-  return { it, big, rec: it.b >= NI && !it.ad.length && A.n === 1 && B.n === 1 };
+  return { it, rec: it.b >= NI && !it.ad.length && A.n === 1 && B.n === 1 };
 }
 const gmbK = (G, it) => { const l = lv(it, 'gmb'); if(!l) return 1; const lo = [0, .3, .6][l - 1], hi = [2.2, 2.4, 2.6][l - 1]; return lo + G.rnd() * (hi - lo); };
 // 使ったあと: もどる・幸運・重い
@@ -401,7 +402,7 @@ const packEv = e => { const o = Object.assign({}, e); if(o.it) o.it = pack(o.it)
 function readEv(e){
   if(!e || !EK.includes(e.k)) return null;
   const o = { k: e.k }, num = k => { if(int(e[k], -1, 9999)) o[k] = e[k]; };
-  ['id', 'to', 'd', 'n', 'h', 'g', 'pow', 'back', 'big', 'all'].forEach(num);
+  ['id', 'to', 'd', 'n', 'h', 'g', 'pow', 'back', 'all'].forEach(num);
   if(e.k === 'hap'){ if(!HK.includes(e.h)) return null; o.h = e.h; }
   if(e.k === 'dead'){ if(!Array.isArray(e.ids) || !e.ids.every(isId)) return null; o.ids = e.ids.slice(0, 8); }
   else if(e.k !== 'hap' && e.k !== 'heat' && !isId(o.id)) return null;
@@ -417,7 +418,7 @@ function readView(m){
   const pl = m.pl.map(x => Array.isArray(x) && isId(x[0]) && int(x[1], -1, 999) && int(x[2], 1, 999) && int(x[3], 0, 99) && int(x[4], 0, 99) && int(x[5], 0, 999) && int(x[6], 0, 1) && int(x[7], 0, 99) && int(x[8], 0, 9)
     ? { id: x[0], hp: x[1], max: x[2], n: x[3], poi: x[4], crs: x[5], stk: x[6], out: x[7], late: x[8] } : null);
   const hand = items(m.hand, CFG.MAX); if(!pl.every(Boolean) || !hand) return null;
-  const v = { s: m.s, st: m.st, ph: m.ph, rd: m.rd, fn: m.fn, hap: HK.includes(m.hap) ? m.hap : '', cur: isId(m.cur) ? m.cur : -1, ms: int(m.ms, 0, 6e5) ? m.ms : 0, mt: int(m.mt, 1, 6e5) ? m.mt : 1, nofu: m.nofu === 1 ? 1 : 0, hand, pl, atk: null, dn: Array.isArray(m.dn) ? m.dn.filter(isId).slice(0, 8) : [], ev: [], rk: null };
+  const v = { s: m.s, st: m.st, ph: m.ph, rd: m.rd, fn: m.fn, hap: HK.includes(m.hap) ? m.hap : '', cur: isId(m.cur) ? m.cur : -1, ms: int(m.ms, 0, 6e5) ? m.ms : 0, mt: int(m.mt, 1, 6e5) ? m.mt : 1, nofu: m.nofu === 1 ? 1 : 0, ht: CFG.HOTS.includes(m.ht) ? m.ht : 0, hand, pl, atk: null, dn: Array.isArray(m.dn) ? m.dn.filter(isId).slice(0, 8) : [], ev: [], rk: null };
   if(m.atk && isId(m.atk.f)){
     const it = unpack(m.atk.it), w = (Array.isArray(m.atk.w) ? m.atk.w : []).slice(0, 8).filter(x => Array.isArray(x) && isId(x[0]) && int(x[1], 0, 9999)).map(x => ({ id: x[0], pow: x[1] }));
     if(it) v.atk = { f: m.atk.f, it, w, hop: int(m.atk.hop, 0, 20) ? m.atk.hop : 0 };
@@ -472,7 +473,7 @@ function evText(e, nm){
     case 'ret': return '🔁 ' + N(e.id) + ' の手持ちに、使った物がもどってきた';
     case 'eat': return '🍽️ ' + N(e.id) + (e.id === e.to ? ' は ' : ' が ' + N(e.to) + ' に ') + nameOf(e.it) + (e.id === e.to ? ' を食べた' : ' を食べさせた') + '(HP +' + e.h + ')';
     case 'seek': return '🔎 ' + N(e.id) + ' は ' + e.n + 'つ拾った';
-    case 'fu': return '🔨 ' + N(e.id) + ' が何かを合体させた' + (e.big ? '(大成功!)' : '');
+    case 'fu': return '🔨 ' + N(e.id) + ' が何かを合体させた';
     case 'late': return '⏰ ' + N(e.id) + ' は時間切れ';
   }
   return '';
@@ -487,11 +488,12 @@ const RULE = [
   'どのアイテムも「攻・守・癒」の3つの数字を持っている。攻撃にも守りにも食べ物にも使える',
   '自分の番には、好きな2つを何回でも合体できる。どんな組み合わせでも必ず何かができて、できた物もまた合体できる',
   '合体は「1つ目の数字 + 2つ目の数字の60%」。属性と性質は2つ目が優先。順番を逆にすると別の物になる',
-  '合体は10%で大成功(数字が1.3倍)。決まった2つなら「特別レシピ」の強い物になる',
+  '決まった2つを合体させると「特別レシピ」の強い物になる',
   '合体のあと、「攻撃する」「食べる・食べさせる」「さがす(' + CFG.SEEK + 'つ拾う)」のどれか1つをすると、番が終わる。使った物はなくなる',
   '攻撃された人は、' + CFG.GUARDS + 'つまで出して守れる。攻撃の威力から、守りの合計を引いた分がダメージ',
   '属性は 火→氷→雷→火 の順に強い。守りの属性が負けていると守りは半分、勝っていると2倍',
-  '2周目から、周のはじめにハプニングが1つ起きる。' + CFG.HOT_R + '周目からは炉が熱くなり、周のはじめに全員が' + CFG.HOT_D + 'ダメージ(1周ごとに' + CFG.HOT_D + 'ずつ増える)',
+  '2周目から、周のはじめにハプニングが1つ起きる',
+  '炉の熱: ホストが選んだ周(' + CFG.HOTS.filter(Boolean).join('・') + '周目、または「なし」)から、周のはじめに全員が' + CFG.HOT_D + 'ダメージ(1周ごとに' + CFG.HOT_D + 'ずつ増える)',
   '自分の番は' + CFG.TURN_MS / 1000 + '秒、守りは' + CFG.DEF_MS / 1000 + '秒まで。時間切れだと、番なら「さがす」、守りなら「そのまま受ける」になる',
   '武器・性質・合体・ルールは、試合中いつでも「図鑑」で確認できる(図鑑を開いているあいだも時間は進む)'
 ];
@@ -535,6 +537,7 @@ function drawBook(b){
   if(bkTab === 'now' && LIVE && LIVE.v()){
     const v = LIVE.v();
     sec(v.rd + '周目'); if(v.hap) rows([[HAP[v.hap].ic + ' ' + HAP[v.hap].nm, HAP[v.hap].d]]); else note('この周のハプニングはなし(2周目から起きる)');
+    note('🔥 炉の熱: ' + (!v.ht ? 'なし' : v.rd >= v.ht ? 'いま毎周ダメージ中(次の周は ' + heatAt(v.ht, v.rd + 1) + ')' : v.ht + '周目から'));
     sec('みんなの様子(上から順番)');
     rows(v.pl.map(p => { const s = []; if(p.poi) s.push('☠️毒' + p.poi + '(番のはじめに' + p.poi + 'ダメージ)'); if(p.crs) s.push('🕯️呪い(次に受けるダメージ+' + p.crs + ')'); if(p.stk) s.push('🕸️次の番に合体できない'); if(p.late) s.push('🪨次に拾える数−' + p.late);
       return [(p.id === v.cur && !p.out ? '▶ ' : '') + LIVE.nm(p.id), p.out ? '脱落' : 'HP ' + (p.hp < 0 ? '?' : p.hp) + '/' + p.max + '・手持ち ' + p.n + 'つ'].concat(s); }));
@@ -553,7 +556,7 @@ function drawBook(b){
     sec('性質'); note('1つの物に最大' + CFG.TR_MAX + '種類、Lvは' + CFG.LV_MAX + 'まで。同じ性質を合体させるとLvが足し算になる。4種類目からは消える(2つ目に選んだ物の性質が優先)');
     rows(TK.map(k => { const d = [1, 2, 3].map(TR[k].d), same = d[0] === d[2]; return [TR[k].ic + ' ' + TR[k].nm + '(' + TR[k].w + ')'].concat(same ? [d[0]] : d.map((t, i) => 'Lv' + (i + 1) + ': ' + t)); }));
   }else if(bkTab === 'mix'){
-    note('2つ選ぶと、合体の結果が分かる。数字は「1つ目 + 2つ目の60%」、属性と性質は2つ目が優先。10%で大成功(1.3倍)になる');
+    note('2つ選ぶと、合体の結果が分かる。数字は「1つ目 + 2つ目の60%」、属性と性質は2つ目が優先');
     const sl = el('div', 'fg-slots');
     [0, 1].forEach(i => { const x = btn('fg-slot' + (bkSlot === i ? ' on' : ''), '', () => { bkSlot = i; drawBook(b); }); x.appendChild(el('small', '', (i + 1) + 'つ目')); if(bkPick[i]){ x.appendChild(icon(bkPick[i])); x.appendChild(el('b', '', nameOf(bkPick[i]))); } else x.appendChild(el('b', '', '下から選ぶ')); sl.appendChild(x); }); b.appendChild(sl);
     const [A, B] = bkPick, hot = !!(LIVE && LIVE.v() && LIVE.v().hap === 'hot');
@@ -566,7 +569,8 @@ function drawBook(b){
     const s = el('div', 'cat-sec'); REC.forEach((x, i) => { const A = BASE[idxOf(x[0])], B = BASE[idxOf(x[1])]; s.appendChild(itemRow(mk(0, NI + i), A.ic + A.nm + ' + ' + B.ic + B.nm)); }); b.appendChild(s);
   }else if(bkTab === 'hap'){
     note('2周目から、周のはじめに1つ起きる。どれも同じ確率。同じものは続けて起きない'); rows(HK.map(k => [HAP[k].ic + ' ' + HAP[k].nm, HAP[k].d]));
-    sec('炉の熱'); note(CFG.HOT_R + '周目から、周のはじめに全員がダメージを受ける。' + [0, 1, 2].map(i => (CFG.HOT_R + i) + '周目 ' + (i + 1) * CFG.HOT_D).join('、') + '…と増えていく');
+    const ht = LIVE && LIVE.v() ? LIVE.v().ht : -1;
+    sec('炉の熱'); note(ht === 0 ? 'この試合は「なし」' : ht > 0 ? 'この試合は' + ht + '周目から、周のはじめに全員がダメージを受ける。' + [0, 1, 2].map(i => (ht + i) + '周目 ' + heatAt(ht, ht + i)).join('、') + '…と増えていく' : 'ホストがロビーで選んだ周から、周のはじめに全員がダメージを受ける。' + [1, 2, 3].map(i => i * CFG.HOT_D).join('、') + '…と、1周ごとに増えていく(「なし」も選べる)');
   }else{ const ol = el('ol', 'fg-ol'); RULE.forEach(t => ol.appendChild(el('li', '', t))); b.appendChild(ol); }
 }
 
@@ -621,7 +625,7 @@ window.NomiGames.forge = { id: 'forge', name: 'FORGE', _cfg: CFG, _sim: SIM, _re
   const tile = id => document.querySelector('#fg-pl [data-id="' + id + '"]');
   function effect(e, i){
     const at = (fn, ms) => later(fn, ms + Math.min(i, 8) * 160);
-    if(e.k === 'fu'){ E.audio.beep(1760, .05, .14); at(() => E.audio.beep(e.big ? 2637 : 2093, .12, .14), 90); const t = tile(e.id); if(t) PF.pop(t, { color: 0xff7847, power: .6 }); if(e.big && e.id === E.myId) PF.slam('大成功!', { color: 0xffd60a, size: 56 }); }
+    if(e.k === 'fu'){ E.audio.beep(1760, .05, .14); at(() => E.audio.beep(2093, .12, .14), 90); const t = tile(e.id); if(t) PF.pop(t, { color: 0xff7847, power: .6 }); }
     else if(e.k === 'hap'){ PF.slam(HAP[e.h].nm, { color: 0xffd60a, size: 48 }); E.audio.beep(520, .2, .2); at(() => E.audio.beep(390, .3, .2), 180); }
     else if(e.k === 'atk'){ E.audio.beep(420, .1, .2); at(() => { const a = tile(e.id); v.pl.forEach(p => { if(a && !p.out && (e.all ? p.id !== e.id : p.id === e.to)){ const b = tile(p.id); if(b) PF.streak(a, b, [0xffffff, 0xff7847, 0x7fd8ff, 0xffe14d][e.it.el]); } }); }, 120); }
     else if(e.k === 'hit') at(() => { const t = tile(e.id); if(e.d){ if(t) PF.hitEl(t, 0xff453a, Math.min(1, e.d / 15)); E.audio.beep(150, .18, .26); if(e.id === E.myId) E.vibrate([0, 150, 50, 150]); } else { if(t) PF.pop(t, { color: 0x7fd8ff, power: .8 }); E.audio.beep(1320, .08, .16); } if(e.to >= 0){ const b = tile(e.to); if(t && b) PF.streak(t, b, 0xffffff); } }, 60);
@@ -648,7 +652,7 @@ window.NomiGames.forge = { id: 'forge', name: 'FORGE', _cfg: CFG, _sim: SIM, _re
   function stage(){
     const s = $('fg-stage'); s.textContent = '';
     const scene = v.ev.filter(x => x.st === v.st).map(x => x.e), big = (t, sub) => { s.appendChild(el('b', '', t)); if(sub) s.appendChild(el('p', '', sub)); };
-    if(v.ph === 'intro') big('全員が鍛冶屋。何でも合体させて戦え!', '順番はランダム(上の左からの順)');
+    if(v.ph === 'intro') big('全員が鍛冶屋。何でも合体させて戦え!', '順番はランダム(上の左からの順)。炉の熱は' + (v.ht ? v.ht + '周目から' : 'なし'));
     else if(v.ph === 'def' && v.atk){
       const a = v.atk; s.appendChild(detail(a.it));
       big(E.nameOf(a.f) + ' → ' + a.w.map(w => E.nameOf(w.id)).join('・'), (a.hop ? '受け流された攻撃! ' : '') + '威力 ' + (a.w[0] ? a.w[0].pow : 0) + ' — 守りを選んでいるよ');
@@ -728,7 +732,7 @@ window.NomiGames.forge = { id: 'forge', name: 'FORGE', _cfg: CFG, _sim: SIM, _re
     for(let i = H.ev.length - now.length - 1; i >= 0; i--){ size += JSON.stringify(H.ev[i]).length; if(size > 2200) break; ev.unshift(H.ev[i]); }
     E.players().forEach(({ id }) => {
       const me = G.P.get(id);
-      const m = { t: 'v', s: H.s, st: H.st, ph: H.ph, rd: G.rd, hap: G.hap, cur: G.cur, ms, mt: H.mt, fn: H.fn, hand: me ? me.hand.map(pack) : [], ev,
+      const m = { t: 'v', s: H.s, st: H.st, ph: H.ph, rd: G.rd, hap: G.hap, ht: G.hot, cur: G.cur, ms, mt: H.mt, fn: H.fn, hand: me ? me.hand.map(pack) : [], ev,
         pl: G.od.map(x => { const p = G.P.get(x); return [x, G.hap === 'fog' && x !== id && !p.out && H.ph !== 'end' ? -1 : p.hp, p.max, p.hand.length, p.poi, p.crs, p.stk, p.out, p.late]; }) };
       if(me && me.nofu && G.cur === id) m.nofu = 1;
       if(H.W && H.ph === 'def'){ m.atk = { f: H.W.from, it: pack(H.W.it), w: H.W.wave.map(w => [w.id, w.pow]), hop: H.W.hop }; m.dn = Array.from(H.defs.keys()); }
@@ -736,9 +740,11 @@ window.NomiGames.forge = { id: 'forge', name: 'FORGE', _cfg: CFG, _sim: SIM, _re
       E.hostSend(id, m, true);
     });
   }
+  // ロビーで選んだ「炉の熱」
+  const readHot = () => { const b = document.querySelector('#l-forge button[data-r].on'), x = b ? parseInt(b.dataset.r, 10) : CFG.HOT_R; return CFG.HOTS.includes(x) ? x : CFG.HOT_R; };
   function hostStart(){
     stopHost(); Object.assign(H, { st: 0, s: 0, fn: 0, W: null, ev: [], en: 0, rk: null }); H.defs = new Map();
-    H.G = newGame(E.players().map(p => p.id), rndF); phase('intro', CFG.FIRST_MS, advance); push();
+    H.G = newGame(E.players().map(p => p.id), rndF, readHot()); phase('intro', CFG.FIRST_MS, advance); push();
   }
   function finish(){ if(H.ph === 'end') return; H.rk = ranks(H.G); H.W = null; H.G.cur = -1; phase('end', 1500, null); push(); }
   function advance(){
@@ -766,7 +772,7 @@ window.NomiGames.forge = { id: 'forge', name: 'FORGE', _cfg: CFG, _sim: SIM, _re
   function hostOnMsg(id, m){
     const G = H.G; if(!G || !m || m.st !== H.st || !G.P.has(id) || P(G, id).out) return;
     if(H.ph === 'turn' && id === G.cur){
-      if(m.t === 'fu' && int(m.x, 1, 1e6) && int(m.y, 1, 1e6)){ const r = doFuse(G, m.x, m.y); if(!r) return; H.fn++; note([{ k: 'fu', id, big: r.big ? 1 : 0 }]); push(); }
+      if(m.t === 'fu' && int(m.x, 1, 1e6) && int(m.y, 1, 1e6)){ const r = doFuse(G, m.x, m.y); if(!r) return; H.fn++; note([{ k: 'fu', id }]); push(); }
       else if(m.t === 'act'){
         if(m.a === 'seek') endAct(doSeek(G));
         else if(m.a === 'eat' && int(m.u, 1, 1e6) && isId(m.to)){ const ev = doEat(G, m.u, m.to); if(ev) endAct(ev); }

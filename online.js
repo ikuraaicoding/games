@@ -794,7 +794,7 @@ function guestMsg(o){
 //  ボタン
 // =====================================================================
 function saveName(){ myName = clean($('name').value) || 'ゲスト'; $('name').value = myName; try{ localStorage.setItem('nomi-name', myName); }catch(e){} }
-function setWant(g){ wantGame = g; if(!curId) document.body.dataset.game = g; document.querySelectorAll('#seg-game button, #l-seg button').forEach(b => b.classList.toggle('on', b.dataset.g === g)); $('l-arena').classList.toggle('hide', g !== 'arena'); $('l-race').classList.toggle('hide', g !== 'race'); $('l-core').classList.toggle('hide', g !== 'core'); $('l-mix').classList.toggle('hide', g !== 'mix'); bcastWant(); }
+function setWant(g){ wantGame = g; if(!curId) document.body.dataset.game = g; document.querySelectorAll('#seg-game button, #l-seg button').forEach(b => b.classList.toggle('on', b.dataset.g === g)); $('l-arena').classList.toggle('hide', g !== 'arena'); $('l-race').classList.toggle('hide', g !== 'race'); $('l-forge').classList.toggle('hide', g !== 'forge'); $('l-core').classList.toggle('hide', g !== 'core'); $('l-mix').classList.toggle('hide', g !== 'mix'); bcastWant(); }
 // ARENA の育成タイム
 (function(){
   const get = (k, d) => { try{ return localStorage.getItem(k) || d; }catch(e){ return d; } };
@@ -838,6 +838,13 @@ function setWant(g){ wantGame = g; if(!curId) document.body.dataset.game = g; do
   one('r', 'race-n', ['1', '3'], '3');
   one('h', 'race-hard', ['0', '1'], '0');
   one('v', 'race-mode', ['top', 'last'], 'top');
+})();
+// FORGE: 炉の熱が始まる周(0 = なし)
+(function(){
+  const bs = document.querySelectorAll('#l-forge button[data-r]');
+  let v = '7'; try{ v = localStorage.getItem('forge-hot') || '7'; }catch(e){}
+  const set = x => { bs.forEach(b => b.classList.toggle('on', b.dataset.r === x)); try{ localStorage.setItem('forge-hot', x); }catch(e){} };
+  set(Array.from(bs).some(b => b.dataset.r === v) ? v : '7'); bs.forEach(b => b.addEventListener('click', () => set(b.dataset.r)));
 })();
 // MIX: 戦数
 (function(){
