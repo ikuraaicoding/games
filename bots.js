@@ -236,7 +236,25 @@ function make(id, send, chat){
     }
   };
 
-  const G = { tap, stop, ise, core, flip, twist, trace, arena, race };
+  // ---------------- FORGE ----------------
+  // 自分に見える情報だけで決める(考え方は g-forge.js の aiTurn / aiGuard)
+  const forge = {
+    begin(){ S.fg = { s: 0, key: '', t: 0 }; },
+    msg(m){
+      const F = window.NomiGames && window.NomiGames.forge, a = S.fg, v = F ? F._read(m) : null;
+      if(!v || v.s <= a.s) return; a.s = v.s;
+      const key = v.st + ':' + v.fn; if(key === a.key) return;            // もう考えはじめている
+      a.key = key; clearTimeout(a.t);
+      const V = { me: id, hand: v.hand, hap: v.hap, nofu: v.nofu, pl: v.pl }, me = v.pl.find(p => p.id === id); if(!me || me.out) return;
+      if(v.ph === 'turn' && v.cur === id){
+        a.t = later(() => { const d = F._sim.aiTurn(V, rnd); if(d.a === 'fu') send({ t: 'fu', st: v.st, x: d.x, y: d.y }); else send({ t: 'act', st: v.st, a: d.a, u: d.u || 0, to: Number.isInteger(d.to) ? d.to : -1 }); }, v.fn && rnd() < .7 ? ri(900, 1800) : ri(1500, 3200));
+      }else if(v.ph === 'def' && v.atk){
+        const w = v.atk.w.find(x => x.id === id); if(w && !v.dn.includes(id)) a.t = later(() => send({ t: 'def', st: v.st, us: F._sim.aiGuard(V, v.atk.it, w.pow, rnd) }), ri(1400, 3400));
+      }
+    }
+  };
+
+  const G = { forge, tap, stop, ise, core, flip, twist, trace, arena, race };
   // チャット: 人(CPU以外)がスタンプや一言を送ったら、たまにスタンプで返す(連投はしない)
   const REPLY = ['😂', '😭', '😱', '🔥', '👏', '🙏', '😎', '🤯'];
   let lastChat = 0;

@@ -17,7 +17,7 @@ function qrSize(){ return Math.min(window.innerWidth - 80, 300); }
 let myName = '';
 try{ myName = clean(localStorage.getItem('nomi-name') || ''); }catch(e){}
 $('name').value = myName;
-let wantGame = ({ '#tap': 'tap', '#stop': 'stop', '#ise': 'ise', '#flip': 'flip', '#twist': 'twist', '#trace': 'trace', '#arena': 'arena', '#race': 'race', '#mix': 'mix' })[location.hash] || 'core';
+let wantGame = ({ '#tap': 'tap', '#stop': 'stop', '#ise': 'ise', '#flip': 'flip', '#twist': 'twist', '#trace': 'trace', '#arena': 'arena', '#race': 'race', '#forge': 'forge', '#mix': 'mix' })[location.hash] || 'core';
 
 // ---------- 音 ----------
 // 音の出口は sound.js がまとめて持つ(画面から抜けると作り直されるので、使うたびに取り直す)
@@ -257,6 +257,7 @@ const RULES = [
     'コースはレースの直前に発表(運)。スキル選びのときに天気予報(雨の確率)が出る。予報ははずれることもある。レースは全員同時。操作はニトロを押すタイミングだけ(1レース1回)',
     'ゴール順にポイント(10・7・5・4・3・2・1・0)。1戦か3戦の合計で順位が決まる',
     'ホストの設定で「優勝を決める」か「最下位を決める」かが変わる'] },
+  { g: 'forge', nm: 'FORGE', sub: '合体バトル', ic: 'i-forge', r: window.NomiGames.forge.rules },
   { g: 'flip', nm: 'FLIP', sub: '数字めくり', ic: 'i-flip', r: [
     '1〜30の数字が書かれたカードが30枚、ばらばらに並ぶ',
     '最初の30秒だけ、全部のカードが表向き。どこに何があるか覚えよう',
@@ -315,8 +316,8 @@ function buildRules(){
     const ol = document.createElement('ol');
     x.r.forEach(t => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
     d.appendChild(ol);
-    if(x.g === 'arena' || x.g === 'race'){
-      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'cat-open'; cb.textContent = x.g === 'arena' ? 'スキルと武器の一覧を見る' : 'ステータスとスキルの一覧を見る';
+    if(x.g === 'arena' || x.g === 'race' || x.g === 'forge'){
+      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'cat-open'; cb.textContent = x.g === 'forge' ? '図鑑を見る(アイテム・合体・性質)' : x.g === 'arena' ? 'スキルと武器の一覧を見る' : 'ステータスとスキルの一覧を見る';
       cb.addEventListener('click', () => window.NomiGames[x.g].showCatalog()); d.appendChild(cb);
     }
     box.appendChild(d);
