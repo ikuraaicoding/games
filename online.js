@@ -17,7 +17,7 @@ function qrSize(){ return Math.min(window.innerWidth - 80, 300); }
 let myName = '';
 try{ myName = clean(localStorage.getItem('nomi-name') || ''); }catch(e){}
 $('name').value = myName;
-let wantGame = ({ '#tap': 'tap', '#stop': 'stop', '#ise': 'ise', '#flip': 'flip', '#twist': 'twist', '#trace': 'trace', '#arena': 'arena', '#race': 'race', '#mix': 'mix' })[location.hash] || 'core';
+let wantGame = ({ '#tap': 'tap', '#stop': 'stop', '#ise': 'ise', '#flip': 'flip', '#twist': 'twist', '#trace': 'trace', '#arena': 'arena', '#race': 'race', '#forge': 'forge', '#mix': 'mix' })[location.hash] || 'core';
 
 // ---------- 音 ----------
 // 音の出口は sound.js がまとめて持つ(画面から抜けると作り直されるので、使うたびに取り直す)
@@ -257,6 +257,7 @@ const RULES = [
     'コースはレースの直前に発表(運)。スキル選びのときに天気予報(雨の確率)が出る。予報ははずれることもある。レースは全員同時。操作はニトロを押すタイミングだけ(1レース1回)',
     'ゴール順にポイント(10・7・5・4・3・2・1・0)。1戦か3戦の合計で順位が決まる',
     'ホストの設定で「優勝を決める」か「最下位を決める」かが変わる'] },
+  { g: 'forge', nm: 'FORGE', sub: '合体バトル', ic: 'i-forge', r: window.NomiGames.forge.rules },
   { g: 'flip', nm: 'FLIP', sub: '数字めくり', ic: 'i-flip', r: [
     '1〜30の数字が書かれたカードが30枚、ばらばらに並ぶ',
     '最初の30秒だけ、全部のカードが表向き。どこに何があるか覚えよう',
@@ -315,8 +316,8 @@ function buildRules(){
     const ol = document.createElement('ol');
     x.r.forEach(t => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
     d.appendChild(ol);
-    if(x.g === 'arena' || x.g === 'race'){
-      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'cat-open'; cb.textContent = x.g === 'arena' ? 'スキルと武器の一覧を見る' : 'ステータスとスキルの一覧を見る';
+    if(x.g === 'arena' || x.g === 'race' || x.g === 'forge'){
+      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'cat-open'; cb.textContent = x.g === 'forge' ? '図鑑を見る(アイテム・合体・性質)' : x.g === 'arena' ? 'スキルと武器の一覧を見る' : 'ステータスとスキルの一覧を見る';
       cb.addEventListener('click', () => window.NomiGames[x.g].showCatalog()); d.appendChild(cb);
     }
     box.appendChild(d);
@@ -358,7 +359,7 @@ function renderLobby(){
   $('l-lock').textContent = userLocked ? '受付を再開' : '受付を締める';
   $('l-start').disabled = !(host && roster.length >= 2);
   $('l-help').textContent = solo ? 'スマホの中だけで動くお試しモード(通信なし)。CPUの人数を決めて、ゲームを選んで開始!' : host
-    ? (roster.length < 2 ? 'QRを読んでもらってね(あと' + (2 - roster.length) + '人以上)。全員同じQRでOK!' : roster.length + '人いるよ。ゲームを選んで開始! 全員そろったら「受付を締める」を押すと安心だよ。')
+    ? (roster.length < 2 ? 'QRを読んでもらってね(あと' + (2 - roster.length) + '人以上・8人まで)。全員同じQRでOK!' : roster.length + '人いるよ(' + (roster.length < 8 ? '8人まで' : '満員') + ')。ゲームを選んで開始! 全員そろったら「受付を締める」を押すと安心だよ。')
     : 'ホストがゲームを始めるのを待っているよ…\n待っている間に、下でルールを読んでおこう';
   document.querySelectorAll('#l-seg button').forEach(b => b.classList.toggle('on', b.dataset.g === wantGame));
   vis('l-rules', true); renderRules();
@@ -793,7 +794,7 @@ function guestMsg(o){
 //  ボタン
 // =====================================================================
 function saveName(){ myName = clean($('name').value) || 'ゲスト'; $('name').value = myName; try{ localStorage.setItem('nomi-name', myName); }catch(e){} }
-function setWant(g){ wantGame = g; if(!curId) document.body.dataset.game = g; document.querySelectorAll('#seg-game button, #l-seg button').forEach(b => b.classList.toggle('on', b.dataset.g === g)); $('l-arena').classList.toggle('hide', g !== 'arena'); $('l-race').classList.toggle('hide', g !== 'race'); $('l-core').classList.toggle('hide', g !== 'core'); $('l-mix').classList.toggle('hide', g !== 'mix'); bcastWant(); }
+function setWant(g){ wantGame = g; if(!curId) document.body.dataset.game = g; document.querySelectorAll('#seg-game button, #l-seg button').forEach(b => b.classList.toggle('on', b.dataset.g === g)); $('l-arena').classList.toggle('hide', g !== 'arena'); $('l-race').classList.toggle('hide', g !== 'race'); $('l-forge').classList.toggle('hide', g !== 'forge'); $('l-core').classList.toggle('hide', g !== 'core'); $('l-mix').classList.toggle('hide', g !== 'mix'); bcastWant(); }
 // ARENA の育成タイム
 (function(){
   const get = (k, d) => { try{ return localStorage.getItem(k) || d; }catch(e){ return d; } };
@@ -837,6 +838,13 @@ function setWant(g){ wantGame = g; if(!curId) document.body.dataset.game = g; do
   one('r', 'race-n', ['1', '3'], '3');
   one('h', 'race-hard', ['0', '1'], '0');
   one('v', 'race-mode', ['top', 'last'], 'top');
+})();
+// FORGE: 炉の熱が始まる周(0 = なし)
+(function(){
+  const bs = document.querySelectorAll('#l-forge button[data-r]');
+  let v = '7'; try{ v = localStorage.getItem('forge-hot') || '7'; }catch(e){}
+  const set = x => { bs.forEach(b => b.classList.toggle('on', b.dataset.r === x)); try{ localStorage.setItem('forge-hot', x); }catch(e){} };
+  set(Array.from(bs).some(b => b.dataset.r === v) ? v : '7'); bs.forEach(b => b.addEventListener('click', () => set(b.dataset.r)));
 })();
 // MIX: 戦数
 (function(){
