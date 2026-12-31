@@ -20,10 +20,10 @@ window.NomiGames = window.NomiGames || {};
 const CFG = {
   HAND: 7, MAX: 9, DRAW: 2, SEEK: 3, GUARDS: 3,
   MIX: .6, CAP: 60, TR_MAX: 3, LV_MAX: 3, POI_MAX: 6,
-  EL_P: .7, REA: 1.5, JLT: .7, OFR: 3, POT_P: .06,        // 属性の状態異常が起きる確率 / 連鎖の倍率 / しびれの威力 / 神わざに必要なお供え / 拾った物が守護神のツボになる確率
-  HP: { 2: 46, 3: 36, 4: 30, 5: 27, 6: 24, 7: 22, 8: 21 },
+  EL_P: .7, REA: 1.5, JLT: .7, OFR: 3, POT_P: .06, GA_P: .6,        // 属性の状態異常が起きる確率 / 連鎖の倍率 / しびれの威力 / 神わざに必要なお供え / 拾った物が守護神のツボになる確率 / 守護神が勝手に動く確率
+  HP: { 2: 50, 3: 38, 4: 30, 5: 27, 6: 24, 7: 22, 8: 21 },
   HOT_R: 7, HOTS: [0, 3, 5, 7, 10], HOT_D: 3,             // 炉の熱: HOTS の中からホストが選んだ周(0=なし。はじめは HOT_R)から、周のはじめに全員がダメージ(1周ごとに3ずつ増える)
-  TURN_MS: 45000, DEF_MS: 20000, HAP_MS: 3600, SHOW_MS: 3400, FIRST_MS: 2600
+  TURN_MS: 45000, DEF_MS: 20000, HAP_MS: 3600, SHOW_MS: 3400, FIRST_MS: 2600, GA_MS: 2800
 };
 
 // ---------------- 属性: 火 → 氷 → 雷 → 火 の順に強い ----------------
@@ -161,16 +161,24 @@ const idxOf = nm => ITEMS.findIndex(x => x[1] === nm);
 const pk2 = (a, b) => a < b ? a * 1000 + b : b * 1000 + a;
 const RMAP = new Map(REC.map((x, i) => [pk2(idxOf(x[0]), idxOf(x[1])), NI + i]));
 
-// ---------------- 守護神: p = 加護(いつも効く)、w = 神わざ(お供えがたまると、自分の番に使える。使っても番は終わらない。守りでは防げない) ----------------
+// ---------------- 守護神: p = 加護(いつも効く)、mv = 勝手にする [攻撃, 妨害]、w = 神わざ(お供えがたまると、自分の番に使える。使っても番は終わらない。守りでは防げない) ----------------
 const GOD = [
-  { k: 'hib', ic: '🐗', nm: 'ヒバナ丸', p: '火の攻撃の威力 +4', wn: '火の粉まつり', w: 'ほかの全員に火の6ダメージと、やけど' },
-  { k: 'shi', ic: '🦢', nm: 'シモヨ', p: '攻撃されたとき、いつも守り +1(何も出さなくても)', wn: 'まっしろな夜', w: 'ほかの全員に氷の5ダメージと、こごえ' },
-  { k: 'gor', ic: '🐯', nm: 'ゴロゾウ', p: '攻撃するとき、15%で威力が1.5倍', wn: '雷ひとつ', w: '選んだ1人に雷の13ダメージと、しびれ', one: 1 },
-  { k: 'iwa', ic: '🦏', nm: 'イワオ', p: 'ついている間、HPと最大HP +4', wn: '岩のとびら', w: 'HPを4回復して、次の自分の番まで、受ける攻撃と神わざのダメージが半分' },
-  { k: 'man', ic: '🐷', nm: 'マンプク', p: '自分で食べたときの回復 +3', wn: '満腹ごはん', w: '自分の状態異常を全部消して、HPを12回復' },
-  { k: 'nek', ic: '🐱', nm: 'ネコババ', p: '番のはじめに、50%でもう1つ拾う', wn: 'ごっそり', w: 'ほかの全員から、手持ちをランダムに1つずつうばう' },
-  { k: 'tsu', ic: '🐿️', nm: 'ツギハギ', p: '合体してできた物の、攻と守が +1', wn: '打ち直し', w: '自分の手持ち全部の、攻と守が +4' },
-  { k: 'num', ic: '🐸', nm: 'ヌマコ', p: '攻撃でダメージを与えると、毒も1つく', wn: '沼のごちそう', w: 'ほかの全員に毒3と、ランダムな状態異常を1つ' }
+  { k: 'hib', ic: '🐗', nm: 'ヒバナ丸', p: '火の攻撃の威力 +4', wn: '火の粉まつり', w: 'ほかの全員に火の6ダメージと、やけど',
+    mv: [['火の粉ダッシュ', 'だれか1人に火の6ダメージ'], ['すすだらけ', 'だれか1人をやけどにする']] },
+  { k: 'shi', ic: '🦢', nm: 'シモヨ', p: '攻撃されたとき、いつも守り +1(何も出さなくても)', wn: 'まっしろな夜', w: 'ほかの全員に氷の5ダメージと、こごえ',
+    mv: [['つめたい羽ばたき', 'だれか2人に氷の2ダメージ'], ['床をツルツルに', 'だれか1人をこごえにする']] },
+  { k: 'gor', ic: '🐯', nm: 'ゴロゾウ', p: '攻撃するとき、15%で威力が1.5倍', wn: '雷ひとつ', w: '選んだ1人に雷の13ダメージと、しびれ', one: 1,
+    mv: [['寝言の雷', 'だれか1人に雷の1〜10ダメージ(ランダム)'], ['おどかしゴロゴロ', 'だれか1人をしびれにする']] },
+  { k: 'iwa', ic: '🦏', nm: 'イワオ', p: 'ついている間、HPと最大HP +4', wn: '岩のとびら', w: 'HPを4回復して、次の自分の番まで、受ける攻撃と神わざのダメージが半分',
+    mv: [['ずつき', 'だれか1人に6ダメージ'], ['うっかりふんづけ', 'だれか1人の手持ちを1つこわす']] },
+  { k: 'man', ic: '🐷', nm: 'マンプク', p: '自分で食べたときの回復 +3', wn: '満腹ごはん', w: '自分の状態異常を全部消して、HPを12回復',
+    mv: [['おなかアタック', 'だれか1人に5ダメージ'], ['つまみ食い', 'だれか1人の、癒がいちばん高い物を食べて、持ち主のHPを3回復']] },
+  { k: 'nek', ic: '🐱', nm: 'ネコババ', p: '番のはじめに、40%でもう1つ拾う', wn: 'ごっそり', w: 'ほかの全員から、手持ちをランダムに1つずつうばう',
+    mv: [['ひっかき二連発', '2ダメージを2回(1回ごとに相手はランダム)'], ['ちょろまかし', 'だれか1人から手持ちを1つうばって、持ち主にわたす']] },
+  { k: 'tsu', ic: '🐿️', nm: 'ツギハギ', p: '合体してできた物の、攻と守が +1', wn: '打ち直し', w: '自分の手持ち全部の、攻と守が +4',
+    mv: [['どんぐり投げ', '4ダメージを1〜2回(1回ごとに相手はランダム)'], ['糸をからませる', 'だれか1人をネバネバにする']] },
+  { k: 'num', ic: '🐸', nm: 'ヌマコ', p: '攻撃でダメージを与えると、毒も1つく', wn: '沼のごちそう', w: 'ほかの全員に毒3と、ランダムな状態異常を1つ',
+    mv: [['ベロでペチン', 'だれか1人に4ダメージと、毒2'], ['ぐるぐるにらみ', 'だれか1人をめまいにする']] }
 ];
 const gk = p => p.gd >= 0 ? GOD[p.gd].k : '';
 
@@ -299,7 +307,7 @@ function turnStart(G){
   if(p.poi > 0){ const d = hurt(p, p.poi); p.poi--; ev.push({ k: 'poi', id: p.id, d }); const dead = bury(G); if(dead.length){ ev.push({ k: 'dead', ids: dead }); return ev; } }
   p.shl = 0;
   if(p.s.hun && p.hand.length){ const it = p.hand.reduce((m, x) => x.h > m.h ? x : m); if(it.h > 0){ take(p, it.u); ev.push({ k: 'hun', id: p.id, it }); } }
-  const c = give(G, p.id, Math.max(0, CFG.DRAW - p.late - (p.s.frz ? 1 : 0)) + (gk(p) === 'nek' && G.rnd() < .5 ? 1 : 0)); p.late = 0;
+  const c = give(G, p.id, Math.max(0, CFG.DRAW - p.late - (p.s.frz ? 1 : 0)) + (gk(p) === 'nek' && G.rnd() < .4 ? 1 : 0)); p.late = 0;
   ev.push({ k: 'turn', id: p.id, n: c });
   return ev;
 }
@@ -411,19 +419,58 @@ function doOffer(G, u){
   const p = P(G, G.cur); if(p.gd < 0 || p.gg >= CFG.OFR) return null; const it = take(p, u); if(!it) return null;
   const n = Math.min(CFG.OFR - p.gg, ofrVal(it)); p.gg += n; return { n, full: p.gg >= CFG.OFR };
 }
+// 守れないダメージ(神わざ・守護神の気まぐれ)。sure = 属性の状態異常が必ず起きる
+function zap(G, ev, f, id, d, e, sure){
+  const t = P(G, id), re = reacts(e, t), x = { k: 'dmg', id, f, d: 0, fx: [] };
+  x.d = hurt(t, d * (re ? CFG.REA : 1) * (t.shl ? .5 : 1)); if(t.shl) x.fx.push(['shl', 1]);
+  if(re){ t.s[re] = 0; x.fx.push(['rea', elOf(re)]); }
+  if(EL_ST[e] && (sure || G.rnd() < CFG.EL_P)){ sick(G, t, EL_ST[e]); x.fx.push([EL_ST[e], 1]); }
+  ev.push(x); return x;
+}
 function doUlt(G, to){
   const p = P(G, G.cur); if(p.gd < 0 || p.gg < CFG.OFR) return null; const k = gk(p), oth = alive(G).filter(id => id !== p.id);
   if(GOD[p.gd].one && !oth.includes(to)) return null;
   p.gg = 0; const ev = [{ k: 'ult', id: p.id, gd: p.gd }];
-  const el = (id, d, e) => { const t = P(G, id), re = reacts(e, t), x = { k: 'dmg', id, d: 0, fx: [] }; x.d = hurt(t, d * (re ? CFG.REA : 1) * (t.shl ? .5 : 1)); if(t.shl) x.fx.push(['shl', 1]); if(re){ t.s[re] = 0; x.fx.push(['rea', elOf(re)]); } if(EL_ST[e]){ sick(G, t, EL_ST[e]); x.fx.push([EL_ST[e], 1]); } ev.push(x); };
+  const el = (id, d, e) => zap(G, ev, p.id, id, d, e, 1);
   if(k === 'hib') oth.forEach(id => el(id, 6, 1));
   else if(k === 'shi') oth.forEach(id => el(id, 5, 2));
   else if(k === 'gor') el(to, 13, 3);
   else if(k === 'iwa'){ p.shl = 1; ev.push({ k: 'heal', id: p.id, h: healP(p, 4) }); }
   else if(k === 'man'){ cure(p); ev.push({ k: 'heal', id: p.id, h: healP(p, 12) }); }
-  else if(k === 'nek') oth.forEach(id => { const t = P(G, id); if(t.hand.length){ const it = t.hand.splice(Math.floor(G.rnd() * t.hand.length), 1)[0]; if(p.hand.length < CFG.MAX) p.hand.push(it); ev.push({ k: 'dmg', id, d: 0, fx: [['stl', 1]] }); } });
+  else if(k === 'nek') oth.forEach(id => { const t = P(G, id); if(t.hand.length){ const it = t.hand.splice(Math.floor(G.rnd() * t.hand.length), 1)[0]; if(p.hand.length < CFG.MAX) p.hand.push(it); ev.push({ k: 'dmg', id, f: p.id, d: 0, fx: [['stl', 1]] }); } });
   else if(k === 'tsu') p.hand.forEach(it => { it.a = Math.min(CFG.CAP * 2, it.a + 4); it.g = Math.min(CFG.CAP * 2, it.g + 4); });
-  else if(k === 'num') oth.forEach(id => { const t = P(G, id), q = SK[Math.floor(G.rnd() * SK.length)]; t.poi = Math.min(CFG.POI_MAX, t.poi + 3); sick(G, t, q); ev.push({ k: 'dmg', id, d: 0, fx: [['poi', t.poi], [q, 1]] }); });
+  else if(k === 'num') oth.forEach(id => { const t = P(G, id), q = SK[Math.floor(G.rnd() * SK.length)]; t.poi = Math.min(CFG.POI_MAX, t.poi + 3); sick(G, t, q); ev.push({ k: 'dmg', id, f: p.id, d: 0, fx: [['poi', t.poi], [q, 1]] }); });
+  const dead = bury(G); if(dead.length) ev.push({ k: 'dead', ids: dead });
+  return ev;
+}
+// 守護神の気まぐれ: 持ち主の番の終わりに GA_P の確率で、勝手に攻撃か妨害をする(相手はランダム。守れない)
+function godAct(G){
+  const p = P(G, G.cur); if(!p || p.out || p.gd < 0 || over(G) || G.rnd() >= CFG.GA_P) return null;
+  const k = gk(p), oth = () => alive(G).filter(id => id !== p.id && P(G, id).hp > 0), pick = l => l[Math.floor(G.rnd() * l.length)];
+  let w = G.rnd() < .5 ? 0 : 1; const ev = [], bad = (id, fx) => ev.push({ k: 'dmg', id, f: p.id, d: 0, fx: [fx] });
+  // 物をねらう妨害は、物を持っている人から選ぶ。だれもいなければ攻撃にする
+  const has = oth().filter(id => P(G, id).hand.some(it => k !== 'man' || it.h > 0));
+  if(w && ['iwa', 'man', 'nek'].includes(k) && !has.length) w = 0;
+  if(w){
+    const st = { hib: 'brn', shi: 'frz', gor: 'jlt', tsu: 'stk', num: 'diz' }[k];
+    if(st){ const id = pick(oth()); sick(G, P(G, id), st); bad(id, [st, 1]); }
+    else{
+      const id = pick(has), t = P(G, id);
+      if(k === 'man'){ take(t, t.hand.reduce((m, x) => x.h > m.h ? x : m).u); bad(id, ['nom', 1]); ev.push({ k: 'heal', id: p.id, h: healP(p, 3) }); }
+      else{ const it = take(t, pick(t.hand).u); if(k === 'nek' && p.hand.length < CFG.MAX) p.hand.push(it); bad(id, [k === 'nek' ? 'stl' : 'brk', 1]); }
+    }
+  }else{
+    const hit = (d, e) => { const l = oth(); return l.length ? zap(G, ev, p.id, pick(l), d, e) : null; };
+    if(k === 'hib') hit(6, 1);
+    else if(k === 'shi'){ const l = oth(), a = pick(l), b = pick(l.filter(x => x !== a)); [a, b].forEach(id => { if(id !== undefined) zap(G, ev, p.id, id, 2, 2); }); }
+    else if(k === 'gor') hit(1 + Math.floor(G.rnd() * 10), 3);
+    else if(k === 'iwa') hit(6, 0);
+    else if(k === 'man') hit(5, 0);
+    else if(k === 'nek') for(let i = 0; i < 2; i++) hit(2, 0);
+    else if(k === 'tsu') for(let i = G.rnd() < .5 ? 1 : 2; i > 0; i--) hit(4, 0);
+    else if(k === 'num'){ const x = hit(4, 0), t = x && P(G, x.id); if(t){ t.poi = Math.min(CFG.POI_MAX, t.poi + 2); x.fx.push(['poi', t.poi]); } }
+  }
+  ev.unshift({ k: 'gact', id: p.id, gd: p.gd, w });
   const dead = bury(G); if(dead.length) ev.push({ k: 'dead', ids: dead });
   return ev;
 }
@@ -491,7 +538,7 @@ function aiGuard(V, atk, pow, rnd){
 }
 const viewOf = (G, id) => ({ me: id, hand: P(G, id).hand, hap: G.hap, pl: G.od.map(x => { const p = P(G, x); return { id: x, hp: G.hap === 'fog' && x !== id ? -1 : p.hp, max: p.max, n: p.hand.length, out: p.out, poi: p.poi, crs: p.crs, s: p.s, gd: p.gd, gg: p.gg }; }) });
 
-const SIM = { newGame, P, alive, over, ranks, nextTurn, roundStart, turnStart, doFuse, atkStart, atkResolve, doEat, doSeek, aiTurn, aiGuard, viewOf, fuse, mk, nameOf, lv, BASE, NI, REC, RMAP, pk2, TR, TK, HAP, HK, CFG, give, guardSum, setGod, usePot, POT, turnEnd, doOffer, doUlt, ofrVal, GOD, ST, SK, EL_ST, reacts, beats };
+const SIM = { newGame, P, alive, over, ranks, nextTurn, roundStart, turnStart, doFuse, atkStart, atkResolve, doEat, doSeek, aiTurn, aiGuard, viewOf, fuse, mk, nameOf, lv, BASE, NI, REC, RMAP, pk2, TR, TK, HAP, HK, CFG, give, guardSum, setGod, usePot, POT, turnEnd, doOffer, doUlt, godAct, ofrVal, GOD, ST, SK, EL_ST, reacts, beats };
 // =====================================================================
 //  通信で送る形と、受け取ったときの確認
 // =====================================================================
@@ -507,14 +554,15 @@ function unpack(x){
   return { u, b, ad: ad.slice(), a, g, h, el, tr: tr.map(t => [t[0], t[1]]), n, x: hx };
 }
 const items = (l, max) => { const r = (Array.isArray(l) ? l : []).slice(0, max).map(unpack); return r.every(Boolean) ? r : null; };
-const EK = ['hap', 'heat', 'dead', 'poi', 'turn', 'atk', 'hit', 'self', 'ret', 'eat', 'seek', 'fu', 'late', 'hun', 'of', 'ult', 'dmg', 'heal', 'pot'];
-const FXK = TK.concat(SK, ['shl', 'rea']);
+const EK = ['hap', 'heat', 'dead', 'poi', 'turn', 'atk', 'hit', 'self', 'ret', 'eat', 'seek', 'fu', 'late', 'hun', 'of', 'ult', 'dmg', 'heal', 'pot', 'gact'];
+const FXK = TK.concat(SK, ['shl', 'rea', 'nom']);
 const packEv = e => { const o = Object.assign({}, e); if(o.it) o.it = pack(o.it); if(o.its) o.its = o.its.map(pack); return o; };
 function readEv(e){
   if(!e || !EK.includes(e.k)) return null;
   const o = { k: e.k }, num = k => { if(int(e[k], -1, 9999)) o[k] = e[k]; };
-  ['id', 'to', 'd', 'n', 'h', 'g', 'pow', 'back', 'all', 'luck', 'dz', 'full'].forEach(num);
-  if(e.k === 'ult' || e.k === 'pot'){ if(!int(e.gd, 0, GOD.length - 1)) return null; o.gd = e.gd; }
+  ['id', 'to', 'd', 'n', 'h', 'g', 'pow', 'back', 'all', 'luck', 'dz', 'full', 'f', 'w'].forEach(num);
+  if(e.k === 'gact' && !int(e.w, 0, 1)) return null;
+  if(e.k === 'ult' || e.k === 'pot' || e.k === 'gact'){ if(!int(e.gd, 0, GOD.length - 1)) return null; o.gd = e.gd; }
   if(e.k === 'hap'){ if(!HK.includes(e.h)) return null; o.h = e.h; }
   if(e.k === 'dead'){ if(!Array.isArray(e.ids) || !e.ids.every(isId)) return null; o.ids = e.ids.slice(0, 8); }
   else if(e.k !== 'hap' && e.k !== 'heat' && !isId(o.id)) return null;
@@ -567,7 +615,7 @@ function detail(it, long){
   it.tr.forEach(([k, lv0]) => r.appendChild(el('p', '', TR[k].ic + ' ' + TR[k].nm + ' Lv' + lv0 + (long === false ? '' : ': ' + TR[k].d(lv0)))));
   d.appendChild(r); return d;
 }
-const fxText = ([k, v]) => k === 'rea' ? '✴️' + ST[EL_ST[v]].nm + 'と連鎖!' : k === 'shl' ? '岩のとびらで半分' : k === 'crs' ? '呪いで+' + v : k === 'poi' ? '毒' + v : k === 'drn' ? '吸血+' + v : k === 'stl' ? '1つぬすまれた' : k === 'brk' ? '1つこわされた' : ST[k] ? ST[k].ic + ST[k].nm : '';
+const fxText = ([k, v]) => k === 'rea' ? '✴️' + ST[EL_ST[v]].nm + 'と連鎖!' : k === 'shl' ? '岩のとびらで半分' : k === 'crs' ? '呪いで+' + v : k === 'poi' ? '毒' + v : k === 'drn' ? '吸血+' + v : k === 'nom' ? '食べ物を1つ食べられた' : k === 'stl' ? '1つぬすまれた' : k === 'brk' ? '1つこわされた' : ST[k] ? ST[k].ic + ST[k].nm : '';
 // 出来事を文にする
 function evText(e, nm){
   const N = id => nm(id);
@@ -586,9 +634,10 @@ function evText(e, nm){
     }
     case 'hun': return '🤤 ' + N(e.id) + ' ははらぺこで、' + nameOf(e.it) + ' を勝手に食べてしまった';
     case 'of': return '🙏 ' + N(e.id) + ' がお供えした(ゲージ +' + e.n + ')' + (e.full ? ' 神わざが使える!' : '');
+    case 'gact': return GOD[e.gd].ic + ' ' + GOD[e.gd].nm + '(' + N(e.id) + 'の守護神)が勝手に「' + GOD[e.gd].mv[e.w][0] + '」!';
     case 'pot': return '🏺 ' + N(e.id) + ' がツボを使った! ' + GOD[e.gd].ic + GOD[e.gd].nm + ' がついた';
     case 'ult': return GOD[e.gd].ic + ' ' + N(e.id) + ' の神わざ「' + GOD[e.gd].wn + '」!';
-    case 'dmg': return N(e.id) + (e.d ? ' に ' + e.d + ' ダメージ' : '') + (e.fx.length ? '(' + e.fx.map(fxText).join('・') + ')' : '');
+    case 'dmg': return N(e.id) + (e.d ? ' に ' + e.d + ' ダメージ' + (e.fx.length ? '(' + e.fx.map(fxText).join('・') + ')' : '') : ' → ' + e.fx.map(fxText).join('・'));
     case 'heal': return '💚 ' + N(e.id) + ' のHP +' + e.h;
     case 'self': return '💥 ' + N(e.id) + ' も爆発で ' + e.d + ' ダメージ';
     case 'ret': return '🔁 ' + N(e.id) + ' の手持ちに、使った物がもどってきた';
@@ -611,6 +660,7 @@ const RULE = [
   '合体は「1つ目の数字 + 2つ目の数字の60%」。属性と性質は2つ目が優先。順番を逆にすると別の物になる',
   '決まった2つを合体させると「特別レシピ」の強い物になる',
   '守護神: 「守護神のツボ」を使うと、' + GOD.length + '柱の中からランダムに1柱がつく(もう1つ使うと、別の守護神に変わる)。守護神がいる間は「加護」がいつも効く',
+  '守護神は、持ち主の番の終わりに' + Math.round(CFG.GA_P * 100) + '%で勝手に動く。攻撃か妨害のどちらかを、ランダムな相手にする(持ち主には止められない。守りでも防げない)',
   'お供え: 守護神がいれば、自分の番に、いらない物を何回でもお供えできる(合体した物は、合体した数だけたまる)。ゲージが' + CFG.OFR + 'たまると「神わざ」が使える。ツボ・お供え・神わざでは番は終わらない',
   '合体のあと、「攻撃する」「食べる・食べさせる」「さがす(' + CFG.SEEK + 'つ拾う)」のどれか1つをすると、番が終わる。使った物はなくなる',
   '攻撃された人は、' + CFG.GUARDS + 'つまで出して守れる。攻撃の威力から、守りの合計を引いた分がダメージ',
@@ -684,8 +734,9 @@ function drawBook(b){
     rows([['☠️ 毒', '番のはじめに毒の数だけダメージ。毒は1ずつへる(最大' + CFG.POI_MAX + ')'], ['🕯️ 呪い', '次に受ける攻撃のダメージが、呪いの数だけ増える']].concat(SK.map(k => [ST[k].ic + ' ' + ST[k].nm, ST[k].d])));
   }else if(bkTab === 'god'){
     note('「守護神のツボ」(🏺の性質がある物)を自分の番に使うと、ランダムに1柱がつく。ほかの人と同じ守護神になることもある。もう1つ使うと、別の守護神に変わる(ゲージはそのまま)。拾う物の約' + Math.round(CFG.POT_P * 100) + '%がツボ');
-    note('お供え' + CFG.OFR + 'つ分でゲージがたまると、自分の番に神わざを使える。合体した物は、合体した数だけたまる。神わざは守りでは防げない。ツボとお供えに使った物の、ほかの性質は働かない');
-    rows(GOD.map(g => [g.ic + ' ' + g.nm, '加護: ' + g.p, '神わざ「' + g.wn + '」: ' + g.w]));
+    note('持ち主の番の終わりに、' + Math.round(CFG.GA_P * 100) + '%で勝手に動いて、攻撃か妨害をする(半々)。相手はランダムで、選べない');
+    note('お供え' + CFG.OFR + 'つ分でゲージがたまると、自分の番に神わざを使える。合体した物は、合体した数だけたまる。神わざや勝手な行動は、守りでは防げない。ツボとお供えに使った物の、ほかの性質は働かない');
+    rows(GOD.map(g => [g.ic + ' ' + g.nm, '加護: ' + g.p, '勝手に攻撃「' + g.mv[0][0] + '」: ' + g.mv[0][1], '勝手に妨害「' + g.mv[1][0] + '」: ' + g.mv[1][1], '神わざ「' + g.wn + '」: ' + g.w]));
   }else if(bkTab === 'tr'){
     sec('性質'); note('1つの物に最大' + CFG.TR_MAX + '種類、Lvは' + CFG.LV_MAX + 'まで。同じ性質を合体させるとLvが足し算になる。4種類目からは消える(2つ目に選んだ物の性質が優先)');
     rows(TK.map(k => { const d = [1, 2, 3].map(TR[k].d), same = d[0] === d[2]; return [TR[k].ic + ' ' + TR[k].nm + '(' + TR[k].w + ')'].concat(same ? [d[0]] : d.map((t, i) => 'Lv' + (i + 1) + ': ' + t)); }));
@@ -766,8 +817,9 @@ window.NomiGames.forge = { id: 'forge', name: 'FORGE', _cfg: CFG, _sim: SIM, _re
     else if(e.k === 'eat'){ E.audio.beep(784, .1, .16); at(() => E.audio.beep(1046, .14, .16), 100); const t = tile(e.to); if(t) PF.pop(t, { color: 0x30e0a1, power: 1 }); }
     else if(e.k === 'dead') at(() => { e.ids.forEach(id => { const t = tile(id); if(t) PF.shatter(t, 0xff453a); }); E.audio.boom(.6); }, 300);
     else if(e.k === 'pot'){ PF.slam(GOD[e.gd].nm, { color: 0xffd60a, size: 46 }); E.audio.beep(392, .1, .18); at(() => E.audio.beep(587, .1, .18), 130); at(() => E.audio.beep(880, .28, .2), 260); const t = tile(e.id); if(t) PF.pop(t, { color: 0xffd60a, power: 1.2, star: true }); }
+    else if(e.k === 'gact'){ PF.slam(GOD[e.gd].mv[e.w][0], { color: e.w ? 0xc79bff : 0xff9a3c, size: 38 }); E.audio.beep(e.w ? 330 : 494, .1, .2); at(() => E.audio.beep(e.w ? 262 : 740, .18, .2), 120); const t = tile(e.id); if(t) PF.pop(t, { color: 0xffd60a, power: 1 }); }
     else if(e.k === 'ult'){ PF.slam(GOD[e.gd].wn, { color: 0xffd60a, size: 46 }); E.audio.beep(523, .12, .2); at(() => E.audio.beep(784, .12, .2), 110); at(() => E.audio.beep(1046, .3, .22), 220); E.vibrate([0, 80, 40, 160]); }
-    else if(e.k === 'dmg') at(() => { const t = tile(e.id); if(t) PF.hitEl(t, 0xffb02e, e.d ? Math.min(1, e.d / 12) : .3); if(e.d) E.audio.beep(170, .16, .22); if(e.id === E.myId) E.vibrate([0, 120]); }, 350);
+    else if(e.k === 'dmg') at(() => { const t = tile(e.id), o = e.f >= 0 && e.f !== e.id ? tile(e.f) : null; if(t && o) PF.streak(o, t, 0xffd60a); if(t) PF.hitEl(t, 0xffb02e, e.d ? Math.min(1, e.d / 12) : .3); if(e.d) E.audio.beep(170, .16, .22); if(e.id === E.myId) E.vibrate([0, 120]); }, 350);
     else if(e.k === 'of'){ E.audio.beep(e.full ? 1318 : 880, .16, .16); const t = tile(e.id); if(t) PF.pop(t, { color: 0xffd60a, power: e.full ? 1.2 : .5, star: true }); }
     else if(e.k === 'heal'){ E.audio.beep(988, .16, .16); const t = tile(e.id); if(t) PF.pop(t, { color: 0x30e0a1, power: 1 }); }
     else if(e.k === 'poi' || e.k === 'heat' || e.k === 'self' || e.k === 'hun') E.audio.beep(200, .15, .18);
@@ -800,7 +852,7 @@ window.NomiGames.forge = { id: 'forge', name: 'FORGE', _cfg: CFG, _sim: SIM, _re
     }else if(v.ph === 'turn'){ big(v.cur === E.myId ? 'あなたの番!' : E.nameOf(v.cur) + ' の番…'); scene.filter(e => e.k !== 'turn').slice(scene.some(e => e.k === 'ult') ? -9 : -4).forEach(e => s.appendChild(el('p', '', evText(e, E.nameOf)))); }
     else if(v.ph === 'end') big('決着!');
     if(v.ph === 'def' && v.atk && !v.atk.hop) scene.filter(e => e.k === 'atk' && (e.luck || e.dz)).forEach(e => s.appendChild(el('p', 'me', e.dz ? '😵 めまいで相手はランダム!' : '🐯 加護で威力1.5倍!')));
-    if(v.ph === 'hap' || v.ph === 'show' || v.ph === 'end') scene.slice(-9).forEach(e => { const p = el('p', e.k === 'dead' ? 'bad' : e.k === 'hap' ? 'hap' : '', evText(e, E.nameOf)); if((e.k === 'hit' || e.k === 'eat') && (e.id === E.myId || e.to === E.myId)) p.classList.add('me'); s.appendChild(p); });
+    if(v.ph === 'hap' || v.ph === 'show' || v.ph === 'end') scene.slice(-9).forEach(e => { const p = el('p', e.k === 'dead' ? 'bad' : e.k === 'hap' || e.k === 'gact' ? 'hap' : '', evText(e, E.nameOf)); if((e.k === 'hit' || e.k === 'eat' || e.k === 'dmg') && (e.id === E.myId || e.to === E.myId)) p.classList.add('me'); s.appendChild(p); });
   }
   function act(a, to){ if(mode() !== 'turn') return; const no = a === 'seek' || a === 'ult', u = sel[0]; if(!no && !Number.isInteger(u)) return; sentKey = key(); aim = ''; E.audio.init(); E.vibrate(20); E.send({ t: 'act', st: v.st, a, u: no ? 0 : u, to: Number.isInteger(to) ? to : -1 }, true); render(); }
   function panel(md){
@@ -901,13 +953,15 @@ window.NomiGames.forge = { id: 'forge', name: 'FORGE', _cfg: CFG, _sim: SIM, _re
   // ロビーで選んだ「炉の熱」
   const readHot = () => { const b = document.querySelector('#l-forge button[data-r].on'), x = b ? parseInt(b.dataset.r, 10) : CFG.HOT_R; return CFG.HOTS.includes(x) ? x : CFG.HOT_R; };
   function hostStart(){
-    stopHost(); Object.assign(H, { st: 0, s: 0, fn: 0, W: null, ev: [], en: 0, rk: null }); H.defs = new Map();
+    stopHost(); Object.assign(H, { st: 0, s: 0, fn: 0, W: null, ev: [], en: 0, rk: null, ga: 0 }); H.defs = new Map();
     H.G = newGame(E.players().map(p => p.id), rndF, readHot()); phase('intro', CFG.FIRST_MS, advance); push();
   }
   function finish(){ if(H.ph === 'end') return; H.rk = ranks(H.G); H.W = null; H.G.cur = -1; phase('end', 1500, null); push(); }
   function advance(){
     const G = H.G; H.W = null; if(over(G)){ finish(); return; }
-    turnEnd(G);
+    // 番の終わりに1回だけ、守護神が勝手に動くことがある
+    if(!H.ga){ H.ga = 1; const ev = godAct(G); if(ev){ phase('show', CFG.GA_MS + 400 * Math.min(3, ev.length - 2), advance); note(ev); push(); return; } }
+    H.ga = 0; turnEnd(G);
     if(nextTurn(G)){ const ev = roundStart(G); if(ev.length){ phase('hap', CFG.HAP_MS, () => over(G) ? finish() : goTurn()); note(ev); push(); return; } }
     goTurn();
   }
