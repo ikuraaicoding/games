@@ -719,10 +719,6 @@ body:has(#s-forge.active) #chat-btn svg.ic{ width:20px; height:20px; }
 #s-forge .btn.main{ flex:1.5; background:var(--acc); border-color:#8f2d06; color:#fff; font-size:1.06rem; }
 #s-forge .btn:active{ background:var(--surface2); } #s-forge .btn.main:active{ background:#b93b0a; }
 #s-forge.aim #fg-stage{ display:none; }
-/* 守護神えらび: 3つの候補が1画面に入るように、手持ちを小さくする */
-#s-forge.god #fg-stage{ flex:none; min-height:0; padding:0 2px; gap:0; }
-#s-forge.god #fg-hand{ grid-template-columns:repeat(7,1fr); gap:4px 5px; min-height:0; }
-#s-forge.god .fg-c .fg-ic{ font-size:24px; border-radius:9px; } #s-forge.god .fg-c .num{ font-size:.76rem; padding:0 3px; min-width:84%; } #s-forge.god .fg-c .t{ font-size:.5rem; }
 .fg-tg{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
 .fg-tg button small{ display:block; font-size:.68rem; color:var(--sub); }
 .fg-tg button{ min-width:0; padding:7px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-radius:10px; border:2px solid var(--acc); background:var(--surface); color:var(--text); font-size:.9rem; font-weight:800; }
@@ -733,15 +729,10 @@ body:has(#s-forge.active) #chat-btn svg.ic{ width:20px; height:20px; }
 .fg-calc b{ font-size:1.6rem; font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums; }
 .fg-calc .g b{ color:var(--g); } .fg-calc .a b{ color:var(--a); } .fg-calc .bad b{ color:var(--red); }
 #s-forge .btn.god{ flex:1.2; background:#ffd76a; border-color:#a87400; color:#3b2a00; }
-.fg-god{ display:flex; align-items:center; gap:12px; text-align:left; padding:9px 12px; border-radius:10px; border:2px solid var(--line2); background:var(--surface); color:var(--text); }
-.fg-god:active{ border-color:var(--acc); }
-.fg-god .i{ flex:none; font-size:34px; line-height:1; } .fg-god .c{ min-width:0; }
-.fg-god b{ display:block; font-size:.98rem; font-weight:800; } .fg-god small{ display:block; font-size:.72rem; line-height:1.45; color:var(--sub); }
 .fg-hint.warn2{ color:var(--red); font-size:.74rem; }
 .fg-p .n i{ font-style:normal; letter-spacing:-1px; margin-right:5px; font-size:.6rem; color:#b98a1a; } .fg-p .n i.full{ color:var(--acc); }
 /* 7〜8人のとき: 下のボタンが切れないように、まん中の文をへらす */
-#s-forge.many.pick #fg-stage{ min-height:0; } #s-forge.many.pick #fg-stage > p, #s-forge.many.god #fg-stage > p{ display:none; }
-#s-forge.many.god .fg-god{ padding:5px 10px; } #s-forge.many.god .fg-god .i{ font-size:28px; } #s-forge.many.god .fg-god small{ font-size:.67rem; line-height:1.38; } #s-forge.many.god #fg-panel{ gap:5px; }
+#s-forge.many.pick #fg-stage{ min-height:0; padding:0; } #s-forge.many .fg-btns .btn{ padding-top:10px; padding-bottom:10px; min-height:0; } #s-forge.many.pick #fg-stage > p{ display:none; }
 /* 物のくわしい説明(画面と図鑑で共通) */
 .fg-det{ display:flex; gap:12px; align-items:flex-start; text-align:left; padding:6px 0; }
 .fg-det .r{ flex:1; min-width:0; }
