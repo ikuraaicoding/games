@@ -359,7 +359,7 @@ function renderLobby(){
   $('l-lock').textContent = userLocked ? '受付を再開' : '受付を締める';
   $('l-start').disabled = !(host && roster.length >= 2);
   $('l-help').textContent = solo ? 'スマホの中だけで動くお試しモード(通信なし)。CPUの人数を決めて、ゲームを選んで開始!' : host
-    ? (roster.length < 2 ? 'QRを読んでもらってね(あと' + (2 - roster.length) + '人以上)。全員同じQRでOK!' : roster.length + '人いるよ。ゲームを選んで開始! 全員そろったら「受付を締める」を押すと安心だよ。')
+    ? (roster.length < 2 ? 'QRを読んでもらってね(あと' + (2 - roster.length) + '人以上・8人まで)。全員同じQRでOK!' : roster.length + '人いるよ(' + (roster.length < 8 ? '8人まで' : '満員') + ')。ゲームを選んで開始! 全員そろったら「受付を締める」を押すと安心だよ。')
     : 'ホストがゲームを始めるのを待っているよ…\n待っている間に、下でルールを読んでおこう';
   document.querySelectorAll('#l-seg button').forEach(b => b.classList.toggle('on', b.dataset.g === wantGame));
   vis('l-rules', true); renderRules();
