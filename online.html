@@ -687,28 +687,23 @@ body:has(#s-forge.active) #chat-btn svg.ic{ width:20px; height:20px; }
 .fg-p.tgt{ border-color:var(--red); background:#ffe1da; }
 .fg-p.can{ border-color:var(--acc); box-shadow:0 0 0 2px var(--acc); }
 .fg-p.dead{ opacity:.45; } .fg-p.dead b{ text-decoration:line-through; } .fg-p.dead .v{ font-size:.72rem; }
-#fg-bar{ height:6px; flex:none; background:var(--surface2); border-radius:3px; margin:8px 0; overflow:hidden; }
-#fg-bar i{ display:block; height:100%; background:var(--acc); transform-origin:left; transition:transform .15s linear; }
-#fg-bar.hot i{ background:var(--red); }
 #fg-stage{ flex:1 0 auto; min-height:104px; max-height:260px; display:flex; flex-direction:column; justify-content:center; gap:4px; padding:4px 2px; }
 #fg-stage > b{ font-size:1.12rem; font-weight:800; }
 #fg-stage > p{ margin:0; font-size:.8rem; line-height:1.5; color:var(--sub); }
 #fg-stage > p.me{ color:var(--text); font-weight:800; }
 #fg-stage > p.bad{ color:var(--red); font-weight:800; }
 #fg-stage > p.hap{ color:var(--acc); font-weight:800; font-size:.95rem; }
-/* 手持ち: 絵のタイル + 大きな数字 */
+/* 手札: 絵のタイル + 大きな数字 */
 #fg-hand{ flex:none; display:grid; grid-template-columns:repeat(5,1fr); gap:8px 7px; min-height:84px; margin-top:8px; }
 .fg-c{ position:relative; display:flex; flex-direction:column; align-items:center; min-width:0; padding:0; border:0; background:none; color:var(--text); }
 .fg-c .fg-ic{ width:100%; height:auto; aspect-ratio:1/.92; font-size:34px; padding-bottom:9px; border-radius:12px; border:2px solid var(--line2); background:#fffaf1; }
 .fg-c .fg-ic.e1{ background:#ffd9c4; } .fg-c .fg-ic.e2{ background:#d5ebfa; } .fg-c .fg-ic.e3{ background:#ffefac; }
-.fg-c .fg-ic .s{ right:3px; bottom:12px; font-size:.46em; }
 .fg-c .num{ margin-top:-13px; position:relative; min-width:74%; padding:1px 6px; border-radius:99px; border:2px solid #fbf1e1; color:#fff; font-size:1rem; line-height:1.25; font-weight:800; text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .fg-c .num small{ font-size:.66rem; margin-right:2px; }
-.fg-c .num.a{ background:var(--a); } .fg-c .num.g{ background:var(--g); } .fg-c .num.h{ background:var(--h); }
+.fg-c .num.a{ background:var(--a); } .fg-c .num.g{ background:var(--g); } .fg-c .num.h{ background:var(--h); } .fg-c .num.w{ background:#6b4aa8; } .fg-c .num.w small{ font-size:.76rem; margin:0; } .fg-st i.w{ color:#6b4aa8; font-size:.8rem; }
 .fg-c .o{ font-size:.6rem; line-height:1.3; min-height:1.3em; font-weight:700; color:var(--sub); white-space:nowrap; }
 .fg-c .t{ position:absolute; left:4px; top:3px; font-size:.62rem; line-height:1.2; max-width:3.2em; text-align:left; word-break:break-all; }
-.fg-c .k{ position:absolute; z-index:1; right:-4px; top:-5px; width:22px; height:22px; border-radius:50%; background:var(--text); color:#fff; font-size:.76rem; font-weight:800; display:grid; place-items:center; }
-.fg-c.rec .fg-ic{ border-color:#d69a00; box-shadow:inset 0 0 0 2px #ffd76a; }
+.fg-c .fg-ic.rare{ border-color:#d69a00; box-shadow:inset 0 0 0 2px #ffd76a; }
 .fg-c.on .fg-ic{ border-color:var(--acc); box-shadow:0 0 0 2px var(--acc); }
 .fg-c.no{ opacity:.4; }
 /* 操作 */
@@ -730,18 +725,18 @@ body:has(#s-forge.active) #chat-btn svg.ic{ width:20px; height:20px; }
 .fg-calc .g b{ color:var(--g); } .fg-calc .a b{ color:var(--a); } .fg-calc .bad b{ color:var(--red); }
 #s-forge .btn.god{ flex:1.2; background:#ffd76a; border-color:#a87400; color:#3b2a00; }
 .fg-hint.warn2{ color:var(--red); font-size:.74rem; }
-.fg-p .n i{ font-style:normal; letter-spacing:-1px; margin-right:5px; font-size:.6rem; color:#b98a1a; } .fg-p .n i.full{ color:var(--acc); }
 /* 7〜8人のとき: 下のボタンが切れないように、まん中の文をへらす */
 #s-forge.many.pick #fg-stage{ min-height:0; padding:0; } #s-forge.many .fg-btns .btn{ padding-top:10px; padding-bottom:10px; min-height:0; } #s-forge.many.pick #fg-stage > p{ display:none; }
 /* 物のくわしい説明(画面と図鑑で共通) */
 .fg-det{ display:flex; gap:12px; align-items:flex-start; text-align:left; padding:6px 0; }
 .fg-det .r{ flex:1; min-width:0; }
 .fg-det .r > b{ font-size:.94rem; font-weight:800; display:block; }
-.fg-det .l, .fg-row .l{ display:flex; align-items:center; gap:10px; margin-top:2px; }
+.fg-det .l{ display:flex; align-items:center; gap:10px; margin-top:2px; }
 .fg-det p{ margin:2px 0 0; font-size:.72rem; line-height:1.45; color:var(--sub); }
 .fg-ic{ position:relative; flex:none; width:38px; height:38px; display:grid; place-items:center; font-size:24px; line-height:1; border-radius:10px; background:var(--surface2); }
 .fg-ic.big{ width:52px; height:52px; font-size:34px; border-radius:12px; }
-.fg-ic .s{ position:absolute; right:-4px; bottom:-3px; font-size:.56em; }
+.fg-ic.rare{ box-shadow:0 0 0 2px #d69a00; }
+.cat-sec > .fg-det + .fg-det{ border-top:1px solid var(--line); }
 .fg-ic.e1{ background:#ffd0b5; } .fg-ic.e2{ background:#c9e5f8; } .fg-ic.e3{ background:#ffeb99; }
 .fg-st{ display:inline-flex; gap:9px; font-variant-numeric:tabular-nums; }
 .fg-st i{ font-style:normal; font-size:.9rem; font-weight:800; }
@@ -756,23 +751,9 @@ body:has(#s-forge.active) #chat-btn svg.ic{ width:20px; height:20px; }
 .fg-tabs button, .fg-flt button{ flex:none; padding:8px 12px; border-radius:6px; border:1.5px solid var(--line2); background:var(--surface); font-size:.78rem; font-weight:700; color:var(--text); }
 .fg-tabs button.on, .fg-flt button.on{ color:#fff; background:var(--acc); border-color:var(--acc); }
 .fg-flt{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
-.fg-row{ display:flex; gap:12px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--line); }
-.fg-row:first-child{ border-top:0; }
-.fg-row .c{ flex:1; min-width:0; display:flex; flex-direction:column; }
-.fg-row b{ font-size:.9rem; font-weight:800; }
-.fg-row .sub, .fg-row .tr{ margin:0; font-size:.7rem; color:var(--sub); line-height:1.5; }
-.fg-row .tr{ color:#a13c12; font-weight:700; }
 .fg-log p{ margin:0; padding:6px 0; border-top:1px solid var(--line); font-size:.76rem; line-height:1.55; }
 .fg-ol{ margin:6px 0; padding-left:22px; font-size:.86rem; line-height:1.75; }
 .fg-ol li + li{ margin-top:6px; }
-.fg-slots{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.fg-slot{ display:flex; flex-direction:column; align-items:center; gap:4px; min-height:98px; padding:8px; border-radius:10px; border:2px solid var(--line2); background:var(--surface); color:var(--text); }
-.fg-slot.on{ border-color:var(--acc); }
-.fg-slot small{ font-size:.66rem; color:var(--sub); } .fg-slot b{ font-size:.78rem; }
-.fg-mini{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-.fg-mini button{ display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; padding:7px 2px; border-radius:10px; border:1.5px solid var(--line); background:var(--surface); color:var(--text); }
-.fg-mini button.on{ border-color:var(--acc); }
-.fg-mini button > span:last-child{ font-size:.6rem; line-height:1.3; }
 /* ロビーの設定 */
 #l-forge{ margin-top:12px; padding:12px; border-radius:10px; border:1.5px solid var(--acc); background:color-mix(in srgb, var(--acc) 9%, transparent); }
 #l-forge .aopt{ flex-direction:column; align-items:stretch; margin:0; }
@@ -824,7 +805,7 @@ body[data-game="forge"] #l-start{ background:var(--acc); color:var(--acc-ink); p
   <h1 class="t">ONLINE</h1>
   <div class="sub">各自のスマホで遊ぶ(2〜8人)。</div>
   <div class="field"><label for="name">ニックネーム(8文字まで・本名はNG)</label><input type="text" id="name" maxlength="8" placeholder="例: たろう" autocomplete="off"></div>
-  <div class="gsel" id="seg-game"><button data-g="arena" class="g-arena"><span class="tile"><svg class="ic"><use href="#i-arena"/></svg></span><span><b>ARENA</b><small>育成バトル</small></span></button><button data-g="race" class="g-race"><span class="tile"><svg class="ic"><use href="#i-race"/></svg></span><span><b>RACE</b><small>育成レース</small></span></button><button data-g="forge" class="g-forge wide"><span class="tile"><svg class="ic"><use href="#i-forge"/></svg></span><span><b>FORGE</b><small>合体バトル</small></span></button><div class="gsel-h">MINI GAMES<small>ミニゲーム</small></div><button data-g="tap" class="g-tap"><span class="tile"><svg class="ic"><use href="#i-draw"/></svg></span><span><b>DRAW</b><small>早撃ち</small></span></button><button data-g="stop" class="g-stop"><span class="tile"><svg class="ic"><use href="#i-blind"/></svg></span><span><b>BLIND</b><small>見えないタイマー</small></span></button><button data-g="ise" class="g-ise"><span class="tile"><svg class="ic"><use href="#i-thumbs"/></svg></span><span><b>THUMBS</b><small>いっせーのーせ</small></span></button><button data-g="core" class="g-core"><span class="tile"><svg class="ic"><use href="#i-core"/></svg></span><span><b>CORE</b><small>爆弾リレー</small></span></button><button data-g="flip" class="g-flip"><span class="tile"><svg class="ic"><use href="#i-flip"/></svg></span><span><b>FLIP</b><small>数字めくり</small></span></button><button data-g="twist" class="g-twist"><span class="tile"><svg class="ic"><use href="#i-twist"/></svg></span><span><b>TWIST</b><small>ひっかけ早押し</small></span></button><button data-g="trace" class="g-trace"><span class="tile"><svg class="ic"><use href="#i-trace"/></svg></span><span><b>TRACE</b><small>なぞり耐久</small></span></button><button data-g="mix" class="g-mix"><span class="tile"><svg class="ic"><use href="#i-mix"/></svg></span><span><b>MIX</b><small>ミニゲーム連戦(ランダム)</small></span></button></div>
+  <div class="gsel" id="seg-game"><button data-g="arena" class="g-arena"><span class="tile"><svg class="ic"><use href="#i-arena"/></svg></span><span><b>ARENA</b><small>育成バトル</small></span></button><button data-g="race" class="g-race"><span class="tile"><svg class="ic"><use href="#i-race"/></svg></span><span><b>RACE</b><small>育成レース</small></span></button><button data-g="forge" class="g-forge wide"><span class="tile"><svg class="ic"><use href="#i-forge"/></svg></span><span><b>FORGE</b><small>鍛冶屋バトル</small></span></button><div class="gsel-h">MINI GAMES<small>ミニゲーム</small></div><button data-g="tap" class="g-tap"><span class="tile"><svg class="ic"><use href="#i-draw"/></svg></span><span><b>DRAW</b><small>早撃ち</small></span></button><button data-g="stop" class="g-stop"><span class="tile"><svg class="ic"><use href="#i-blind"/></svg></span><span><b>BLIND</b><small>見えないタイマー</small></span></button><button data-g="ise" class="g-ise"><span class="tile"><svg class="ic"><use href="#i-thumbs"/></svg></span><span><b>THUMBS</b><small>いっせーのーせ</small></span></button><button data-g="core" class="g-core"><span class="tile"><svg class="ic"><use href="#i-core"/></svg></span><span><b>CORE</b><small>爆弾リレー</small></span></button><button data-g="flip" class="g-flip"><span class="tile"><svg class="ic"><use href="#i-flip"/></svg></span><span><b>FLIP</b><small>数字めくり</small></span></button><button data-g="twist" class="g-twist"><span class="tile"><svg class="ic"><use href="#i-twist"/></svg></span><span><b>TWIST</b><small>ひっかけ早押し</small></span></button><button data-g="trace" class="g-trace"><span class="tile"><svg class="ic"><use href="#i-trace"/></svg></span><span><b>TRACE</b><small>なぞり耐久</small></span></button><button data-g="mix" class="g-mix"><span class="tile"><svg class="ic"><use href="#i-mix"/></svg></span><span><b>MIX</b><small>ミニゲーム連戦(ランダム)</small></span></button></div>
   <div class="help" style="margin-top:8px">ホストが遊ぶゲーム(ロビーでも変えられます)</div>
   <button class="btn main" id="b-host">部屋を作る(ホスト)</button>
   <button class="btn" id="b-join">参加する(QRを読む)</button>
@@ -861,7 +842,7 @@ body[data-game="forge"] #l-start{ background:var(--acc); color:var(--acc-ink); p
   <div class="plist" id="l-list"></div>
   <div class="help" id="l-help"></div>
   <div id="l-hostctl" class="hide" style="width:100%;flex-direction:column;align-items:center">
-    <div class="gsel" id="l-seg"><button data-g="arena" class="g-arena"><span class="tile"><svg class="ic"><use href="#i-arena"/></svg></span><span><b>ARENA</b><small>育成バトル</small></span></button><button data-g="race" class="g-race"><span class="tile"><svg class="ic"><use href="#i-race"/></svg></span><span><b>RACE</b><small>育成レース</small></span></button><button data-g="forge" class="g-forge wide"><span class="tile"><svg class="ic"><use href="#i-forge"/></svg></span><span><b>FORGE</b><small>合体バトル</small></span></button><div class="gsel-h">MINI GAMES<small>ミニゲーム</small></div><button data-g="tap" class="g-tap"><span class="tile"><svg class="ic"><use href="#i-draw"/></svg></span><span><b>DRAW</b><small>早撃ち</small></span></button><button data-g="stop" class="g-stop"><span class="tile"><svg class="ic"><use href="#i-blind"/></svg></span><span><b>BLIND</b><small>見えないタイマー</small></span></button><button data-g="ise" class="g-ise"><span class="tile"><svg class="ic"><use href="#i-thumbs"/></svg></span><span><b>THUMBS</b><small>いっせーのーせ</small></span></button><button data-g="core" class="g-core"><span class="tile"><svg class="ic"><use href="#i-core"/></svg></span><span><b>CORE</b><small>爆弾リレー</small></span></button><button data-g="flip" class="g-flip"><span class="tile"><svg class="ic"><use href="#i-flip"/></svg></span><span><b>FLIP</b><small>数字めくり</small></span></button><button data-g="twist" class="g-twist"><span class="tile"><svg class="ic"><use href="#i-twist"/></svg></span><span><b>TWIST</b><small>ひっかけ早押し</small></span></button><button data-g="trace" class="g-trace"><span class="tile"><svg class="ic"><use href="#i-trace"/></svg></span><span><b>TRACE</b><small>なぞり耐久</small></span></button><button data-g="mix" class="g-mix"><span class="tile"><svg class="ic"><use href="#i-mix"/></svg></span><span><b>MIX</b><small>ミニゲーム連戦(ランダム)</small></span></button></div>
+    <div class="gsel" id="l-seg"><button data-g="arena" class="g-arena"><span class="tile"><svg class="ic"><use href="#i-arena"/></svg></span><span><b>ARENA</b><small>育成バトル</small></span></button><button data-g="race" class="g-race"><span class="tile"><svg class="ic"><use href="#i-race"/></svg></span><span><b>RACE</b><small>育成レース</small></span></button><button data-g="forge" class="g-forge wide"><span class="tile"><svg class="ic"><use href="#i-forge"/></svg></span><span><b>FORGE</b><small>鍛冶屋バトル</small></span></button><div class="gsel-h">MINI GAMES<small>ミニゲーム</small></div><button data-g="tap" class="g-tap"><span class="tile"><svg class="ic"><use href="#i-draw"/></svg></span><span><b>DRAW</b><small>早撃ち</small></span></button><button data-g="stop" class="g-stop"><span class="tile"><svg class="ic"><use href="#i-blind"/></svg></span><span><b>BLIND</b><small>見えないタイマー</small></span></button><button data-g="ise" class="g-ise"><span class="tile"><svg class="ic"><use href="#i-thumbs"/></svg></span><span><b>THUMBS</b><small>いっせーのーせ</small></span></button><button data-g="core" class="g-core"><span class="tile"><svg class="ic"><use href="#i-core"/></svg></span><span><b>CORE</b><small>爆弾リレー</small></span></button><button data-g="flip" class="g-flip"><span class="tile"><svg class="ic"><use href="#i-flip"/></svg></span><span><b>FLIP</b><small>数字めくり</small></span></button><button data-g="twist" class="g-twist"><span class="tile"><svg class="ic"><use href="#i-twist"/></svg></span><span><b>TWIST</b><small>ひっかけ早押し</small></span></button><button data-g="trace" class="g-trace"><span class="tile"><svg class="ic"><use href="#i-trace"/></svg></span><span><b>TRACE</b><small>なぞり耐久</small></span></button><button data-g="mix" class="g-mix"><span class="tile"><svg class="ic"><use href="#i-mix"/></svg></span><span><b>MIX</b><small>ミニゲーム連戦(ランダム)</small></span></button></div>
     <div id="l-arena" class="hide" style="width:100%;max-width:420px">
       <div class="aopt"><span>育成タイム</span><div class="seg2"><button data-m="1">1分</button><button data-m="3">3分</button><button data-m="5" class="on">5分</button><button data-m="10">10分</button></div></div>
       <div class="aopt"><span>ゲージ</span><div class="seg2"><button data-h="0" class="on">ふつう(10秒)</button><button data-h="1">ハード(5秒)</button></div></div>
@@ -1021,7 +1002,6 @@ body[data-game="forge"] #l-start{ background:var(--acc); color:var(--acc-ink); p
 <div class="screen" id="s-forge">
   <div class="fg-head"><b id="fg-top"></b><span id="fg-hap"></span><button id="fg-book-btn" type="button"><svg class="ic"><use href="#i-book"/></svg>図鑑</button></div>
   <div id="fg-pl"></div>
-  <div id="fg-bar"><i></i></div>
   <div id="fg-stage"></div>
   <div id="fg-hand"></div>
   <div id="fg-panel"></div>
