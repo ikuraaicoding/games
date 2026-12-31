@@ -245,7 +245,7 @@ function make(id, send, chat){
       if(!v || v.s <= a.s) return; a.s = v.s;
       const key = v.st + ':' + v.fn; if(key === a.key) return;            // もう考えはじめている
       a.key = key; clearTimeout(a.t);
-      const V = { me: id, hand: v.hand, hap: v.hap, nofu: v.nofu, pl: v.pl }, me = v.pl.find(p => p.id === id); if(!me || me.out) return;
+      const V = { me: id, hand: v.hand, hap: v.hap, pl: v.pl }, me = v.pl.find(p => p.id === id); if(!me || me.out) return;
       if(v.ph === 'turn' && v.cur === id){
         a.t = later(() => { const d = F._sim.aiTurn(V, rnd); if(d.a === 'fu') send({ t: 'fu', st: v.st, x: d.x, y: d.y }); else send({ t: 'act', st: v.st, a: d.a, u: d.u || 0, to: Number.isInteger(d.to) ? d.to : -1 }); }, v.fn && rnd() < .7 ? ri(900, 1800) : ri(1500, 3200));
       }else if(v.ph === 'def' && v.atk){
