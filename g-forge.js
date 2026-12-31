@@ -597,7 +597,7 @@ window.NomiGames.forge = { id: 'forge', name: 'FORGE', _cfg: CFG, _sim: SIM, _re
   }
   function onBegin(){
     stopped = false; v = null; lastEv = 0; sel = []; aim = ''; sentKey = ''; log.length = 0; LIVE = live; bkPick = [null, null]; bkSlot = 0;
-    $('fg-top').textContent = 'FORGE'; ['fg-pl', 'fg-stage', 'fg-panel', 'fg-hand'].forEach(id => { $(id).textContent = ''; });
+    $('fg-top').textContent = 'FORGE'; $('fg-hap').textContent = ''; ['fg-pl', 'fg-stage', 'fg-panel', 'fg-hand'].forEach(id => { $(id).textContent = ''; });
     $('fg-stage').appendChild(el('b', '', '準備中…')); E.show('s-forge');
     PF.load(); PF.show(true, { amb: [0xff7847, 0xffb08f, 0xffd60a] });
     clearInterval(barT); barT = setInterval(tick, 150); timers.push(barT);
@@ -635,19 +635,20 @@ window.NomiGames.forge = { id: 'forge', name: 'FORGE', _cfg: CFG, _sim: SIM, _re
   }
 
   function render(){
-    $('fg-top').textContent = v.rd ? v.rd + '周目' + (v.hap ? '　' + HAP[v.hap].ic + HAP[v.hap].nm : '') : 'FORGE';
+    $('fg-top').textContent = v.rd ? v.rd + '周目' : 'FORGE'; $('fg-hap').textContent = v.hap ? HAP[v.hap].ic + ' ' + HAP[v.hap].nm : '';
     // みんな
     const pb = $('fg-pl'), md = mode(); pb.textContent = '';
     v.pl.forEach(p => {
       const me = p.id === E.myId, can = aim && !p.out && (aim === 'eat' || !me);
       const t = btn('fg-p' + (me ? ' me' : '') + (p.out ? ' dead' : '') + (p.id === v.cur && !p.out ? ' cur' : '') + (v.ph === 'def' && v.atk && v.atk.w.some(w => w.id === p.id) ? ' tgt' : '') + (can ? ' can' : ''), '', () => { if(can && aim) act(aim, p.id); });
       t.dataset.id = p.id; t.appendChild(el('b', '', E.nameOf(p.id)));
+      const nv = el('span', 'v'); if(p.out) nv.textContent = '脱落'; else{ nv.appendChild(el('small', '', 'HP')); nv.appendChild(document.createTextNode(p.hp < 0 ? '?' : String(p.hp))); } t.appendChild(nv);
       const hp = el('span', 'hp'); hp.appendChild(el('i')); hp.firstElementChild.style.width = (p.hp < 0 ? 100 : Math.max(0, 100 * p.hp / p.max)) + '%'; if(p.hp >= 0 && p.hp / p.max < .35) hp.classList.add('low'); if(p.hp < 0) hp.classList.add('fog'); t.appendChild(hp);
-      t.appendChild(el('span', 'n', p.out ? '脱落' : 'HP' + (p.hp < 0 ? '?' : p.hp) + ' 🎒' + p.n));
+      t.appendChild(el('span', 'n', p.out ? '' : '🎒' + p.n));
       t.appendChild(el('span', 's', p.out ? '' : (p.poi ? '☠️' + p.poi : '') + (p.crs ? '🕯️' + p.crs : '') + (p.stk ? '🕸️' : '') + (v.dn.includes(p.id) && v.ph === 'def' ? '✓' : '')));
       pb.appendChild(t);
     });
-    stage(); panel(md); hand(md);
+    $('s-forge').classList.toggle('aim', !!aim); stage(); panel(md); hand(md);
   }
   function stage(){
     const s = $('fg-stage'); s.textContent = '';
@@ -678,7 +679,7 @@ window.NomiGames.forge = { id: 'forge', name: 'FORGE', _cfg: CFG, _sim: SIM, _re
     const mine = md === 'turn';
     if(aim && its.length === 1){
       p.appendChild(el('p', 'fg-hint', nameOf(its[0]) + (aim === 'eat' ? ' — だれに食べさせる?' : ' — だれを攻撃する?')));
-      const g = el('div', 'fg-tg'); v.pl.filter(x => !x.out && (aim === 'eat' || x.id !== E.myId)).forEach(x => g.appendChild(btn('', (x.id === E.myId ? '自分' : E.nameOf(x.id)) + ' HP' + (x.hp < 0 ? '?' : x.hp), () => act(aim, x.id)))); p.appendChild(g);
+      const g = el('div', 'fg-tg'); v.pl.filter(x => !x.out && (aim === 'eat' || x.id !== E.myId)).forEach(x => { const t = btn('', x.id === E.myId ? '自分' : E.nameOf(x.id), () => act(aim, x.id)); t.appendChild(el('small', '', 'HP ' + (x.hp < 0 ? '?' : x.hp))); g.appendChild(t); }); p.appendChild(g);
       row.appendChild(btn('btn', 'やめる', () => { aim = ''; render(); })); p.appendChild(row); return;
     }
     if(its.length === 2){
@@ -698,16 +699,23 @@ window.NomiGames.forge = { id: 'forge', name: 'FORGE', _cfg: CFG, _sim: SIM, _re
     }
     row.insertBefore(btn('btn', '🔎 さがす(+' + CFG.SEEK + ')', () => act('seek')), row.firstChild); p.appendChild(row);
   }
+  // 手持ちは 攻 → 守 → 癒 の順にならべる(見た目だけ)
+  const main = it => it.a >= it.g && it.a >= it.h ? 'a' : it.g >= it.h ? 'g' : 'h', ORD = { a: 0, g: 1, h: 2 }, LB = { a: '攻', g: '守', h: '癒' };
   function hand(md){
     const b = $('fg-hand'); b.textContent = ''; if(md === 'dead') return;
-    v.hand.forEach(it => {
+    v.hand.slice().sort((x, y) => ORD[main(x)] - ORD[main(y)] || x[main(x)] - y[main(y)] || x.u - y.u).forEach(it => {
       const k = sel.indexOf(it.u), c = btn('fg-c' + (k >= 0 ? ' on' : '') + (it.el ? ' e' + it.el : '') + (it.b >= NI ? ' rec' : ''), '', () => {
         const m2 = mode(); if(m2 === 'sent') return; const i = sel.indexOf(it.u); aim = '';
         if(i >= 0) sel.splice(i, 1); else if(m2 === 'def'){ if(sel.length < CFG.GUARDS) sel.push(it.u); } else { if(sel.length >= 2) sel = []; sel.push(it.u); }
         E.vibrate(10); render();
       });
       c.dataset.u = it.u; if(k >= 0) c.appendChild(el('span', 'k', String(k + 1)));
-      c.appendChild(icon(it)); c.appendChild(el('b', '', nameOf(it))); c.appendChild(stats(it)); c.appendChild(el('span', 't', EL_IC[it.el] + it.tr.map(([x, l]) => TR[x].ic + (l > 1 ? l : '')).join('')));
+      c.appendChild(icon(it)); c.setAttribute('aria-label', nameOf(it));
+      // 大きい数字: 守るときは「この攻撃に対する守り」、それ以外はいちばん高い数字
+      const def = md === 'def', m = def ? 'g' : main(it), n = def ? Math.round(it.g * elMul(v.atk.it.el, it.el) * (v.hap === 'rust' ? .5 : 1)) : it[m];
+      const nb = el('span', 'num ' + m); nb.appendChild(el('small', '', LB[m])); nb.appendChild(document.createTextNode(String(n))); c.appendChild(nb); if(def && !n) c.classList.add('no');
+      c.appendChild(el('span', 'o', ['a', 'g', 'h'].filter(x => x !== m && it[x]).map(x => LB[x] + it[x]).join(' ')));
+      c.appendChild(el('span', 't', EL_IC[it.el] + it.tr.map(([x, l]) => TR[x].ic + (l > 1 ? l : '')).join('')));
       b.appendChild(c);
     });
   }
