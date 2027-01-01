@@ -220,7 +220,11 @@ window.NomiGames.arena = { id: 'arena', name: 'ARENA', _cfg: CFG, _bal: BAL, sho
   let br = null, bt = null;           // トーナメント表 / いまの試合
   let teams = new Map(), rxSlots = null;   // 最後に見せる、みんなのチーム
 
-  function view(v){ ['a-build', 'a-br', 'a-bt'].forEach(id => { $(id).style.display = id === v ? 'flex' : 'none'; }); VFX.show(v === 'a-bt' && !stopped, { amb: [0xff9f0a, 0xffd60a, 0xff6b3a] }); }
+  function view(v){ ['a-build', 'a-br', 'a-bt'].forEach(id => { $(id).style.display = id === v ? 'flex' : 'none'; }); $('s-arena').classList.toggle('colo', v !== 'a-build'); VFX.show(v === 'a-bt' && !stopped, { amb: [0xff9f0a, 0xffd60a, 0xff6b3a] }); }
+  // 絵(img/arena)。飾りなので、読み込めなくても遊べる
+  const artImg = (name, cls) => { const i = el('img', cls); i.alt = ''; i.draggable = false; i.onerror = () => i.remove(); i.src = 'img/arena/' + name + '.webp'; return i; };
+  const W_ART = { a: 'sword', d: 'shield', h: 'amulet' };
+  const artBtn = (b, name) => { b.classList.add('art', name); b.appendChild(artImg(name)); return b; };
   // 戦闘の演出(arena-fx.js / PixiJS)。使えないスマホでは今までの演出だけになる
   const VFX = E.fx;
   const SIDEC = [0x64d2ff, 0xff9f0a];          // 上のチーム / 下のチーム
@@ -231,6 +235,7 @@ window.NomiGames.arena = { id: 'arena', name: 'ARENA', _cfg: CFG, _bal: BAL, sho
     $('a-time').textContent = '--:--'; $('a-tk').textContent = '0';
     $('a-note').textContent = '準備中…';
     E.show('s-arena');
+    new Image().src = 'img/arena/bg-arena.webp';   // 闘技場の背景を先に読んでおく
     VFX.load();
     clearInterval(clockT); clockT = setInterval(clock, 200);
   }
@@ -283,6 +288,7 @@ window.NomiGames.arena = { id: 'arena', name: 'ARENA', _cfg: CFG, _bal: BAL, sho
   }
   function wCard(w){
     const d = el('div', 'ac wc r-' + (w.v === 3 ? 'SSR' : w.v === 2 ? 'SR' : 'R') + ' reveal');
+    d.appendChild(artImg(W_ART[w.t], 'wc-art'));
     const h = el('div', 'ac-h'); h.appendChild(icFx(w.fx, 30)); h.appendChild(el('span', 'rar', '★'.repeat(w.v))); h.appendChild(el('b', '', wName(w))); h.appendChild(el('span', 'tot', wStat(w)));
     d.appendChild(h);
     const wd = el('div', 'ac-w'); wd.appendChild(el('b', '', '特殊効果')); wd.appendChild(el('span', '', FX[w.fx].d(pSize))); d.appendChild(wd);
@@ -406,9 +412,9 @@ window.NomiGames.arena = { id: 'arena', name: 'ARENA', _cfg: CFG, _bal: BAL, sho
     note.textContent = me.tk >= CFG.CAP ? '満タン! 使わないと次の行動があふれて無駄になる' : me.tk > 0 ? (lastSec ? 'もうすぐ終了! 行動を使い切ろう' : '行動を選ぼう(' + Math.round(tickMs / 1000) + '秒ごとに1回たまる)') : '次の行動がたまるのを待とう…';
     note.classList.toggle('over', me.tk >= CFG.CAP);
     const skOk = me.p.some(c => c.sk.lv < SK_MAX);
-    box.appendChild(bigBtn('キャラガチャ', 'ステ合計6〜21。一番高いステに合ったスキルつき', can, () => act('ch')));
-    box.appendChild(bigBtn('装備ガチャ', '剣(攻+)・盾(防+)・護符(HP+)。系統に合った効果つき', can, () => act('wp')));
-    box.appendChild(bigBtn('スキル強化', skOk ? 'えらんだキャラのスキルLv+1' : '全員Lv' + SK_MAX + '(最大)', can && skOk, () => { uiMode = 'sk'; renderPanel(); }));
+    box.appendChild(artBtn(bigBtn('キャラガチャ', 'ステ合計6〜21。一番高いステに合ったスキルつき', can, () => act('ch')), 'crystal'));
+    box.appendChild(artBtn(bigBtn('装備ガチャ', '剣(攻+)・盾(防+)・護符(HP+)。系統に合った効果つき', can, () => act('wp')), 'chest'));
+    box.appendChild(artBtn(bigBtn('スキル強化', skOk ? 'えらんだキャラのスキルLv+1' : '全員Lv' + SK_MAX + '(最大)', can && skOk, () => { uiMode = 'sk'; renderPanel(); }), 'book'));
   }
   function onMe(m){
     if(!Number.isInteger(m.s) || m.s <= meSeq) return;

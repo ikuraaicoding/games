@@ -278,6 +278,24 @@ summary{ font-size:.76rem; color:var(--sub); }
 
 /* ARENA */
 #s-arena{ padding-bottom:max(18px,env(safe-area-inset-bottom)); }
+/* ARENA の背景(育成=野営地 / トーナメント・試合・結果=闘技場)。文字が読めるように、上から暗い色を重ねる */
+#s-arena, body[data-game="arena"] #s-result{ --surface:rgba(18,13,24,.8); --surface2:rgba(255,255,255,.14); --line:rgba(255,255,255,.16); --line2:rgba(255,255,255,.26); --sub:#c3bfce; --dim:#9a95a6; background:#120d18 center / cover no-repeat; }
+#s-arena{ background-image:linear-gradient(rgba(9,8,16,.45), rgba(9,8,16,.2) 40%, rgba(9,8,16,.5)), url(img/arena/bg-camp.webp); }
+#s-arena.colo{ background-image:linear-gradient(rgba(12,7,14,.45), rgba(12,7,14,.25) 45%, rgba(12,7,14,.5)), url(img/arena/bg-arena.webp); }
+body[data-game="arena"] #s-result{ background-image:linear-gradient(rgba(12,7,14,.5), rgba(12,7,14,.4) 45%, rgba(12,7,14,.7)), url(img/arena/bg-arena.webp); }
+#a-top, #a-note, #s-arena .ilab, .br-h, .br-rule, .br-next, #a-br .eyebrow, #a-bhead, #a-bhint, .tname, body[data-game="arena"] #s-result > *{ text-shadow:0 1px 3px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.6); }
+/* 絵つきのボタン(ガチャ・スキル強化) */
+.abtn.art{ --tc:#c77dff; position:relative; overflow:hidden; min-height:70px; justify-content:center; padding:10px 92px 10px 14px; border-color:color-mix(in srgb, var(--tc) 55%, transparent); background:linear-gradient(100deg, rgba(18,13,24,.9) 35%, color-mix(in srgb, var(--tc) 48%, rgba(18,13,24,.9))); box-shadow:0 6px 18px rgba(0,0,0,.35); }
+.abtn.art b{ font-size:1.1rem; }
+.abtn.art.chest{ --tc:#ffb02e; } .abtn.art.book{ --tc:#4aa8ff; }
+.abtn.art img{ position:absolute; right:8px; top:50%; width:78px; height:78px; margin-top:-39px; pointer-events:none; filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
+.abtn.art[disabled]{ opacity:.5; filter:saturate(.45); }
+/* 装備ガチャの結果: 剣・盾・護符の絵をレア度の色の光の上に出す */
+.ac.wc{ background:radial-gradient(75% 120px at 50% 70px, color-mix(in srgb, var(--rc) 50%, transparent), transparent), var(--surface); }
+.wc-art{ display:block; width:116px; height:116px; margin:0 auto 6px; filter:drop-shadow(0 6px 12px rgba(0,0,0,.55)); }
+#a-log{ background:radial-gradient(closest-side, rgba(10,6,14,.85), rgba(10,6,14,.62) 65%, transparent); }
+#a-log div:not(.big){ color:#cdc8d6; }
+#s-arena .abtn:not(.art):active{ background:color-mix(in srgb, var(--acc) 22%, rgba(18,13,24,.9)); }
 #a-top{ font-size:.72rem; font-weight:700; letter-spacing:.26em; color:var(--acc); min-height:20px; margin:4px 0 10px; text-transform:uppercase; }
 .av{ width:100%; max-width:460px; flex-direction:column; align-items:stretch; }
 .a-hud{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -626,7 +644,7 @@ body:not(.solo) .solo-only{ display:none; }
 .mdraw.tick .tile{ transform:scale(1.06); }
 .mdraw.land .tile{ transform:scale(1.14); }
 #m-pen:empty, #m-hist:empty, #m-wait:empty{ display:none; }
-#s-result{ justify-content:center; }
+#s-result{ justify-content:safe center; }
 #s-result h2{ font-size:3rem; font-weight:800; letter-spacing:-.01em; color:var(--acc); margin:0 0 6px; }
 #r-reason{ margin-bottom:4px; }
 .pen{ font-size:1.5rem; font-weight:800; color:var(--text); margin:10px 0 16px; line-height:1.5; white-space:pre-line; }
