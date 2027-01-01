@@ -1,5 +1,5 @@
 // キャッシュバージョン: 更新を配るときはこの数字を上げる(version.js の更新日時も一緒に)
-const CACHE_VERSION = 'party-v109';
+const CACHE_VERSION = 'party-v110';
 const FILES = [
   './',
   './index.html',
@@ -29,6 +29,14 @@ const FILES = [
   './lib/jsQR.js',
   './lib/pixi.min.js',
   './lib/pixi-unsafe-eval.min.js',
+  './img/arena/bg-camp.webp',
+  './img/arena/bg-arena.webp',
+  './img/arena/crystal.webp',
+  './img/arena/chest.webp',
+  './img/arena/book.webp',
+  './img/arena/sword.webp',
+  './img/arena/shield.webp',
+  './img/arena/amulet.webp',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
